@@ -10,7 +10,7 @@ A one-button wave game that runs in your browser. Hold to climb at 45°, let go 
 |---|---|
 | Climb (hold) | Space, ↑, W, mouse button or touch |
 | Dive | Let go |
-| Pause / resume | Esc (also the II button) |
+| Pause / resume | Esc (also the pause button) |
 | Restart | R |
 
 Keybinds can be changed in Settings.
@@ -35,8 +35,8 @@ Keybinds can be changed in Settings.
 - **Music and sound**: 20 original built-in tracks (made in the browser), sound effects, volume sliders, and Newgrounds songs by ID for your own levels. Newgrounds doesn't allow other sites to stream its songs, so, like GD, you download a song from Newgrounds once and load the file; it stays in your browser. When you open someone's level that uses a Newgrounds song you don't have, the game asks first: open it on Newgrounds, load the file, or play without it, and the online list shows each level's song. Levels can also use a **SoundCloud** track: paste its link in the editor's Song menu and it plays for everyone through SoundCloud's own player, with nothing to download (GitHub Pages version)
 - **Death tracker** (Levels, the pause menu or after finishing): how often you died at each percent, how many runs got to each part and how many made it past, with runs from the start, from start positions and in practice kept apart. Saved with your account
 - **Practice mode** from the pause menu, like Geometry Dash's: place checkpoints (Z / X or the on-screen buttons, plus optional auto checkpoints), respawn at the newest one and keep going, with its own practice best
-- **Tutorial**: a first visit offers a short tour (playing, keybinds, making an account, making a level) that ends by offering an editor tour; until you take it, opening the editor offers it again. Settings → Tutorial replays both
-- **Looks** (Settings → Look): ICA red on dark, ICA red on white, or the original yellow. The home screen shows your icon flying the hardest levels
+- **Tutorial**: a first visit offers a short tour (playing, keybinds, making an account, making a level) that ends by offering an editor tour; until you take it, opening the editor offers it again. Settings → Help replays both
+- **Menus** in the look of [meowthjr.dev](https://meowthjr.dev): quiet moving dots, and every level as a real picture of itself. The first tile on the home screen plays the level you're on, live. Arrow keys and Enter work everywhere. Dark, light or the original navy and yellow (Settings → Look)
 - **Replays**: after beating a level, *Watch your run* plays your run back exactly (Esc ends it, the restart key starts it over). A practice win plays back as one run from the start, with the deaths cut out
 - **Hacks** in a hidden menu, including **macros** (record a level's winning run, then let the bot play it back): show path, start position, hitboxes, speedhack, wave pulse and trail size and more
 
@@ -50,8 +50,10 @@ The online part runs on [Supabase](https://supabase.com). `supabase/schema.sql` 
 
 ## Files
 
-Everything is in `index.html`: no build step. It loads Google Fonts and, for the online part, `supabase-js` (pinned, with an integrity hash).
+Everything is in `index.html`: no build step. It loads one font for the logo and level text from Google Fonts and, for the online part, `supabase-js` (pinned, with an integrity hash).
 
 `assets/portals.png` is a fan-made portal texture sheet shared on Reddit as free to use, upscaled 4x with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (its illustration model) and with its grey background cut out. The game falls back to drawn portals if it can't load it.
+
+`assets/ui.ttf` is [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk), under the SIL Open Font License (`assets/ui-font-licence.txt`).
 
 Made with [Claude Code](https://claude.com/claude-code).
