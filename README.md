@@ -2,7 +2,7 @@
 
 A one-button wave game that runs in your browser. Hold to climb at 45°, let go to dive, and thread your way through fifteen levels without touching a wall or a saw.
 
-**▶ Play it: https://emmauwuuwu.github.io/ICA-Dash/**
+**▶ Play it: https://meowthjr.dev/ica-dash**
 
 ## Controls
 
@@ -26,6 +26,10 @@ Keybinds can be changed in Settings.
 - **Achievements** that unlock 14 icon shapes and 12 colours, plus custom image icons (wave, cube and ship, with mirror and recolour for the ship)
 - **Triggers** (move, rotate, fade, colour) acting on numbered groups of objects, plus **coins** to collect, **checkpoints** for practice mode, **teleport** and **gravity swap** portals and **small spikes**
 - **Level editor** laid out like Geometry Dash's: build, edit and delete modes, object tabs and pages, GD's edit buttons and shortcuts (W A S D to move, Q / E to turn, Alt+Q / Alt+E to flip, Ctrl+C / V / D, F1 / F2 for tabs, Enter to playtest), copy and paste, box select, swipe, free rotate (15° steps, Shift+Q / Shift+E) for every object, blocks and slopes included, and size for spikes, saws, orbs, pads, coins and portals (Size − / + in Edit, or type an exact size in Edit Group), with hitboxes that turn and size with them, start positions (speed, gamemode, mini, gravity, dual) to playtest from, and a start position switcher (← / →) in normal play (those runs don't count), and a playtest that leaves your route drawn in the editor. Slopes, saws, spikes, pads, orbs, portals (including cube, ship and wave), letter blocks, text and dash orbs, a fine grid and undo/redo
+- **Colours**: select blocks, slopes, spikes, saws or text in the editor and press Colour to recolour them; it's saved in the level's code. Orbs, pads and portals keep theirs, since the colour says what they do
+- **Versus**: 1v1 on the same level at the same time, with an invite link or code, or against whoever else is looking. You see each other as you play; first to finish wins, and when time runs out the best % does. No account needed. A finish is sent as the run itself and played back by the other side before it counts
+- **Ratings**: rate online levels from 1 to 5 stars and from Easy to Demon, and sort the list by Top rated or Hardest
+- **Demon list**: the hardest levels in order, run by the moderators. Beat one without hacks and put your run on it: the game plays every run back to check that it finishes, anyone can watch it, and it earns points for the Best players list
 - **Community icons**: share your custom wave, cube or ship image; a moderator approves it before anyone else sees it, then anyone can use it (public version, needs `supabase/icons.sql`). New players start white, with a random approved community wave icon
 - **Share codes**: copy a level's code from the editor and paste someone else's to play it
 - **Music and sound**: 20 original built-in tracks (made in the browser), sound effects, volume sliders, and Newgrounds songs by ID for your own levels. Newgrounds doesn't allow other sites to stream its songs, so, like GD, you download a song from Newgrounds once and load the file; it stays in your browser. When you open someone's level that uses a Newgrounds song you don't have, the game asks first: open it on Newgrounds, load the file, or play without it, and the online list shows each level's song. Levels can also use a **SoundCloud** track: paste its link in the editor's Song menu and it plays for everyone through SoundCloud's own player, with nothing to download (GitHub Pages version)
@@ -41,7 +45,7 @@ Progress, icons and your levels are saved in your browser.
 
 Anyone can browse and play online levels, no account needed. Make an account (username + password, under Settings → Account) to upload and like levels and to keep your progress in a cloud save, which you can also encrypt with a passphrase.
 
-The online part runs on [Supabase](https://supabase.com). `supabase/schema.sql` creates the tables (`supabase/icons.sql` adds the community icons table to a database set up earlier), and Row Level Security there decides who may change what, so the public key in `index.html` can't be used to edit other players' data.
+The online part runs on [Supabase](https://supabase.com). `supabase/schema.sql` creates the tables (run `supabase/ratings-demons.sql` after it for ratings and the demon list; `supabase/icons.sql` adds the community icons table to a database set up earlier), and Row Level Security there decides who may change what, so the public key in `index.html` can't be used to edit other players' data. Versus matches go over Supabase Realtime and store nothing.
 
 ## Files
 

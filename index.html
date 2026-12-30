@@ -108,22 +108,22 @@ button.danger { background: transparent; color: var(--rose); box-shadow: inset 0
    so the whole menu fits a 1366x768 laptop's browser window without scrolling. */
 #home .wrap { align-items: flex-start; gap: clamp(8px, 2vh, 18px); gap: clamp(8px, 2dvh, 18px); margin-inline: 0; } /* hugs the left edge */
 .logo { font-family: var(--display); font-weight: 900; text-transform: uppercase; line-height: .82; letter-spacing: -.01em;
-  font-size: clamp(56px, min(21vw, 14vh), 168px); font-size: clamp(56px, min(21vw, 14dvh), 168px); }
+  font-size: clamp(56px, min(21vw, 13vh), 168px); font-size: clamp(56px, min(21vw, 13dvh), 168px); }
 .logo span { display: block; }
 /* the ICA mark (traced from ICA's logo), sized to be as wide as DASH below it */
 .logo .mark { display: block; height: .97em; width: auto; margin-bottom: .1em; fill: var(--logo-a); }
 .logo .dash { color: var(--logo-b); }
 .zig { width: auto; max-width: 80%; display: block; margin-top: 4px; height: clamp(20px, 4vh, 34px); height: clamp(20px, 4dvh, 34px); color: var(--sun); }
-.menu { display: flex; flex-direction: column; gap: 6px; width: min(460px, 100%); margin-top: clamp(0px, 1vh, 10px); }
+.menu { display: flex; flex-direction: column; gap: clamp(3px, .7vh, 6px); width: min(460px, 100%); margin-top: clamp(0px, 1vh, 10px); }
 /* rows: the top-right corner cut at 45°, like the level board's rows */
 .menu button { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; text-align: left;
-  padding: clamp(6px, 1vh, 10px) 18px clamp(6px, 1vh, 10px) 20px; padding-block: clamp(6px, 1dvh, 10px);
+  padding: clamp(3px, .8vh, 10px) 18px clamp(3px, .8vh, 10px) 20px; padding-block: clamp(3px, .8dvh, 10px);
   background: transparent; color: var(--paper); box-shadow: inset 3px 0 0 var(--hair); clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
 .menu button:hover, .menu button:focus-visible { background: var(--paper); color: var(--ink); box-shadow: inset 6px 0 0 var(--sun); }
 .menu button.primary { background: var(--sun); color: var(--on-sun); box-shadow: none; }
 .menu button.primary:hover, .menu button.primary:focus-visible { background: var(--sun-hi); box-shadow: inset 6px 0 0 var(--on-sun); }
 .menu b { font-family: var(--display); font-weight: 900; line-height: 1; letter-spacing: .02em; text-transform: uppercase;
-  font-size: clamp(28px, 5vh, 40px); font-size: clamp(28px, 5dvh, 40px); }
+  font-size: clamp(24px, 4.4vh, 40px); font-size: clamp(24px, 4.4dvh, 40px); }
 .menu small { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; opacity: .85; text-align: right; display: flex; align-items: center; gap: 8px; }
 .menu canvas { width: 28px; height: 28px; }
 .controls { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; color: var(--muted); margin: 6px 0 0; max-width: 60ch; }
@@ -363,6 +363,7 @@ input:focus-visible + .hchk { outline: 2px solid var(--sun); outline-offset: 2px
 .stat dd { margin: 0; font-weight: 700; }
 /* online + account */
 .demonbar { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; text-align: left; text-transform: none; letter-spacing: 0; padding: 12px 18px; background: var(--ink-2); color: var(--paper); box-shadow: inset 6px 0 0 var(--sun); }
+.demonbar[hidden] { display: none; }
 .demonbar:hover { background: var(--sun); color: var(--on-sun); }
 .demonbar b { font-family: var(--display); font-weight: 900; font-size: 32px; line-height: 1; text-transform: uppercase; }
 .demonbar small { font-size: 12px; letter-spacing: .04em; opacity: .85; }
@@ -384,7 +385,32 @@ input:focus-visible + .hchk { outline: 2px solid var(--sun); outline-offset: 2px
 .ratestars { display: flex; gap: 2px; }
 .ratestars button { background: none; clip-path: none; padding: 2px 6px; font-size: 34px; line-height: 1; color: var(--hair); }
 .ratestars button.on { color: #ffb400; }
-@media (max-width: 640px) { .board .row, .board .row.dl { grid-template-columns: minmax(0, 1fr); } .board .row .acts { justify-content: flex-start; } }
+#onList .row { grid-template-columns: minmax(0, 1fr); gap: 10px; } #onList .acts { justify-content: flex-start; }
+.dlrecs button { padding: 6px 10px; font-size: 11px; }
+@media (max-width: 640px) { .board .row { grid-template-columns: minmax(0, 1fr); } .board .row.dl { grid-template-columns: 36px minmax(0, 1fr); } .board .row .acts { justify-content: flex-start; } .board .row.dl .acts { grid-column: 1 / -1; margin-top: 6px; } }
+/* versus */
+.vsbox { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.vsbox > div { background: var(--ink-2); padding: 18px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.vsbox h3 { font-family: var(--display); font-size: 34px; line-height: 1; text-transform: uppercase; }
+.vsbox .note { flex: 1; }
+.vsbox .prop { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); width: 100%; }
+.vsbox .field { width: 100%; box-sizing: border-box; min-width: 0; }
+.vsjoin { display: flex; gap: 8px; width: 100%; } .vsjoin .field { text-transform: uppercase; letter-spacing: .2em; font-family: var(--mono); }
+#vsRoom { background: var(--ink-2); padding: 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: inset 6px 0 0 var(--sun); }
+#vsRoom h3 { font-family: var(--display); font-size: 40px; line-height: 1; text-transform: uppercase; }
+#vsRoom[hidden], .vsbox[hidden] { display: none; }
+.vscode { font-family: var(--mono); font-weight: 700; font-size: 40px; letter-spacing: .24em; user-select: text; }
+#vsCount { position: fixed; inset: 0; z-index: 6; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; background: rgba(var(--veil), .72); padding: 16px; }
+#vsCount[hidden] { display: none; }
+#vsCount p { margin: 0; font-family: var(--mono); font-size: 15px; }
+#vsCount h2 { font-family: var(--display); font-size: clamp(36px, 8vw, 84px); line-height: .95; text-transform: uppercase; overflow-wrap: anywhere; }
+#vsCount b { font-family: var(--display); font-weight: 900; font-size: clamp(110px, 24vh, 220px); line-height: 1; color: var(--sun); }
+#vsMark { position: absolute; top: -5px; width: 4px; height: 20px; margin-left: -2px; background: #3fd8ff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .6); }
+#vsMark[hidden] { display: none; }
+#vsHud { display: block; color: #3fd8ff; }
+#vsHud[hidden] { display: none; }
+#vsdone .panel { margin-inline: auto; }
+@media (max-width: 640px) { .vsbox { grid-template-columns: minmax(0, 1fr); } }
 .field { flex: 1; min-width: 180px; background: var(--ink-2); border: 0; border-bottom: 3px solid var(--sun); padding: 10px 12px; font: inherit; color: inherit; user-select: text; }
 .field:focus-visible { outline: 2px solid var(--sun); outline-offset: 2px; }
 .field:disabled { opacity: .5; }
@@ -397,8 +423,8 @@ input:focus-visible + .hchk { outline: 2px solid var(--sun); outline-offset: 2px
 
 <div id="hud" hidden>
   <button class="ghost" id="exitBtn" aria-label="Pause">II</button>
-  <div class="prog"><div class="track"><i id="pbar"></i></div><span id="pct">0%</span></div>
-  <div class="hudr"><span id="att">Att 1</span><span id="hackTag"></span></div>
+  <div class="prog"><div class="track"><i id="pbar"></i><b id="vsMark" hidden></b></div><span id="pct">0%</span></div>
+  <div class="hudr"><span id="att">Att 1</span><span id="vsHud" hidden></span><span id="hackTag"></span></div>
   <div id="spSwitch" hidden><button class="ghost" id="spPrev" title="Previous start (←)">◀</button><span id="spLabel"></span><button class="ghost" id="spNext" title="Next start (→)">▶</button></div>
   <div id="pcBtns" hidden><button class="ghost" id="pcPlace" title="Place a checkpoint (Z)">◆ Place</button><button class="ghost" id="pcDel" title="Remove the newest checkpoint (X)">✕ Remove</button></div>
 </div>
@@ -472,6 +498,7 @@ input:focus-visible + .hchk { outline: 2px solid var(--sun); outline-offset: 2px
     <svg class="zig" viewBox="0 0 420 34" aria-hidden="true"><polyline points="0,30 26,4 52,30 78,4 104,30 130,4 156,30 182,4 208,30 234,4 260,30 286,4 312,30 338,4 364,30 390,4 416,30" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="miter"/></svg>
     <nav class="menu">
       <button class="primary" data-go="levels"><b>Play</b><small id="mPlay"></small></button>
+      <button data-go="versus"><b>Versus</b><small id="mVersus">1v1 a friend or anyone</small></button>
       <button data-go="create"><b>Create</b><small id="mCreate"></small></button>
       <button data-go="online"><b>Online</b><small id="mOnline"></small></button>
       <button data-go="icons"><b>Icons</b><small><span id="mIcon"></span><canvas id="homeIcon" width="56" height="56"></canvas></small></button>
@@ -678,7 +705,7 @@ input:focus-visible + .hchk { outline: 2px solid var(--sun); outline-offset: 2px
   <div class="wrap" style="width:min(820px,100%);margin-inline:0">
     <button class="ghost backbtn" data-go="home">← Back</button>
     <div class="head"><h2 style="font-family:var(--display);font-size:clamp(48px,9vw,88px);line-height:.9;text-transform:uppercase">Online levels</h2><span class="label" id="onCount"></span></div>
-    <button class="demonbar" data-go="demons"><b>Demon list</b><small id="mDemons">The hardest levels, and who beat them</small></button>
+    <button class="demonbar" data-go="demons" hidden><b>Demon list</b><small id="mDemons">The hardest levels, and who beat them</small></button>
     <div class="btnrow">
       <input type="search" class="field" id="onSearch" placeholder="Search levels or players" aria-label="Search online levels">
       <button class="ghost" data-sort="new" aria-pressed="true">Newest</button><button class="ghost" data-sort="liked" aria-pressed="false">Most liked</button><button class="ghost" data-sort="rated" aria-pressed="false">Top rated</button><button class="ghost" data-sort="hard" aria-pressed="false">Hardest</button><button class="ghost" data-sort="mine" aria-pressed="false">Mine</button>
@@ -687,6 +714,35 @@ input:focus-visible + .hchk { outline: 2px solid var(--sun); outline-offset: 2px
     <div class="board" id="onList"></div>
   </div>
 </section>
+
+<section class="screen" id="versus" hidden>
+  <div class="wrap" style="width:min(820px,100%);margin-inline:0">
+    <button class="ghost backbtn" data-go="home">← Back</button>
+    <div class="head"><h2 style="font-family:var(--display);font-size:clamp(48px,9vw,88px);line-height:.9;text-transform:uppercase">Versus</h2><span class="label" id="vsRecord"></span></div>
+    <p class="note">You both get the same level at the same time, and you see each other. First to finish wins. If time runs out, the best % wins.</p>
+    <div class="vsbox" id="vsStart">
+      <div><h3>Find an opponent</h3><p class="note">Plays the next person who is looking too, on a random main level.</p><button class="primary" id="vsFind">Find a match</button></div>
+      <div><h3>Invite a friend</h3><label class="prop"><span>Level</span><select class="field" id="vsLevel"></select></label><button class="primary" id="vsInvite">Make an invite</button>
+        <form class="vsjoin" id="vsJoinForm"><input type="text" class="field" id="vsCodeIn" maxlength="5" placeholder="Code" aria-label="Invite code" autocomplete="off" spellcheck="false"><button>Join</button></form></div>
+    </div>
+    <div id="vsRoom" hidden>
+      <h3 id="vsRoomTitle"></h3><span class="vscode" id="vsCode"></span><p class="note" id="vsRoomText"></p>
+      <div class="btnrow"><button class="primary" id="vsGo">Start the match</button><button class="primary" id="vsCopy">Copy invite link</button><button class="ghost" id="vsCancel">Cancel</button></div>
+    </div>
+    <p class="warn" id="vsMsg"></p>
+  </div>
+</section>
+
+<section class="screen" id="vsdone" hidden>
+  <div class="panel">
+    <div class="head"><h2 id="vsTitle"></h2></div>
+    <p id="vsWhy" style="margin:0"></p>
+    <dl class="stat" id="vsStats"></dl>
+    <p class="note" id="vsNote"></p>
+    <div class="btnrow"><button class="primary" id="vsAgain">Rematch</button><button class="ghost" id="vsLeave">Leave</button></div>
+  </div>
+</section>
+<div id="vsCount" hidden><p id="vsCountLv"></p><h2 id="vsCountWho"></h2><b id="vsCountN" aria-live="assertive"></b></div>
 
 <section class="screen" id="demons" hidden>
   <div class="wrap" style="width:min(820px,100%);margin-inline:0">
@@ -2336,10 +2392,11 @@ function exitPlay() {
   songStop(); rp = null;
   $('hud').hidden = true; held = false; inputs.length = 0;
   if (from === 'editor') return resumeEditor();
+  if (from === 'versus') vsLeave();
   go(from);
 }
 function saveBest(pct) {
-  if (cur.id === 'test' || usedHacks) return;
+  if (cur.id === 'test' || cur.id === 'vs' || usedHacks) return; // ('vs': a friend's own level, played in a match)
   if (practice) { if (pct > (pbests[cur.id] || 0)) { pbests[cur.id] = pct; store.set('zd-pbest', pbests); } return; } // GD keeps a separate practice best
   if (pct > (bests[cur.id] || 0)) { bests[cur.id] = pct; store.set('zd-best', bests); }
 }
@@ -2380,13 +2437,14 @@ function win() {
   if (lastRun && hacks.macro === 'record') { macros[cur.id] = lastRun; store.set('zd-macros', macros); toast(`Macro saved for ${cur.name}`); renderHacks(); }
   $('doneWatch').hidden = !lastRun; rp = null; rec = null; doneExtras();
   // coins only count on a finished run without hacks; each one is kept once you've finished with it
-  if (world.coins.length && !usedHacks && !practice && cur.id !== 'test' && p.coins?.length) {
+  if (world.coins.length && !usedHacks && !practice && cur.id !== 'test' && cur.id !== 'vs' && p.coins?.length) {
     savedCoins[cur.id] = [...new Set([...(savedCoins[cur.id] || []), ...p.coins])].sort((a, b) => a - b); store.set('zd-coins', savedCoins);
   }
   $('doneStats').innerHTML = `<dt>Level</dt><dd>${esc(cur.name)}</dd><dt>Attempts</dt><dd>${attempt}</dd><dt>Length</dt><dd>${Math.round(world.end / B)} blocks</dd>`
     + (world.coins.length ? `<dt>Coins</dt><dd>${p.coins?.length || 0} / ${world.coins.length}${usedHacks ? ' (hacks: not saved)' : practice ? ' (practice: not saved)' : ''}</dd>` : '');
   const idx = LEVELS.indexOf(cur), nextLv = LEVELS[idx + 1];
   if (!usedHacks && !practice && idx >= 0) { grant('beat-' + cur.id); if (attempt === 1) grant('flawless'); }
+  if (from === 'versus') return vsFinished();
   $('doneTitle').textContent = practice ? 'Practice complete' : 'Complete';
   $('doneMsg').textContent = practice ? 'Practice runs don\'t count. Exit practice from the pause menu and beat it for real.' : usedHacks ? 'Hacks were on, so this run isn\'t saved and nothing unlocks.'
     : idx >= 0 && nextLv ? `Level ${String(idx + 2).padStart(2, '0')} is open: ${nextLv.name}.` : idx === LEVELS.length - 1 ? 'That was the last level. Every main level is cleared.' : '';
@@ -2597,8 +2655,8 @@ function pauseGame() {
   if (sg.k === 2) SCP.w?.getCurrentSound(t => { if (t?.title && $('scCredit')) $('scCredit').textContent = `${t.user?.username ? t.user.username + ' – ' : ''}${t.title}`; });
   $('pauseInfo').textContent = `${Math.min(100, Math.max(0, Math.floor(p.x / world.end * 100)))}% · Attempt ${attempt}`;
   $('pauseName').textContent = cur.name + (usedHacks ? ' · hacks on' : '');
-  $('pExit').textContent = from === 'editor' ? 'Back to editor' : 'Exit level';
-  $('pauseHint').textContent = `${keyName(keys.exit)} resumes.` + (keys.restart ? ` ${keyName(keys.restart)} ${practice ? 'goes back to your newest checkpoint' : 'restarts'}.` : '');
+  $('pExit').textContent = from === 'editor' ? 'Back to editor' : from === 'versus' ? 'Give up' : 'Exit level'; $('pPractice').hidden = from === 'versus';
+  $('pauseHint').textContent = `${keyName(keys.exit)} resumes.` + (keys.restart ? ` ${keyName(keys.restart)} ${practice ? 'goes back to your newest checkpoint' : 'restarts'}.` : '') + (from === 'versus' ? ' The match goes on while you\'re paused.' : '');
   $('pPractice').textContent = practice ? 'Exit practice' : 'Practice mode'; $('pAuto').checked = autoCp; $('pAutoRow').hidden = !practice;
   $('pResume').focus();
 }
@@ -3422,6 +3480,7 @@ function draw(t, dt, budget = 2) { // budget: ms it may spend painting tiles ahe
   if (demo && mode === 'menu') drawDemo(ctx, dt);
   // trail + player
   if (inGame) {
+    if (from === 'versus') vsDraw(ctx);
     // GD's wave trail (HardStreak): a band 12 x pulseSize GD units wide with a core 4 x pulseSize wide, in the icon's colour 2;
     // pulseSize = (audioScale - 0.1) x 2.1 + 0.4 (1 with No wave pulse, as GD's own no-pulse mods set it), x0.6 for mini.
     // Measured on a GD screenshot: band (0,100,150) and core (165,255,255) for a cyan colour 2, widths 3:1 as here. The band
@@ -3628,6 +3687,7 @@ function go(id) {
   if (id === 'settings') { listening = null; renderBinds(); $('hackNote').hidden = !unlocked; renderAccount(); $('gfxLow').checked = gfx.low; $('gfxLat').checked = gfx.lat; $('gfxAhead').checked = gfx.ahead; }
   if (id === 'online') { renderOnline(); loadExtras(); }
   if (id === 'demons') { renderDemons(); loadExtras(); }
+  if (id === 'versus') vsRender(); else vsLeave(); // going anywhere else leaves the match or the queue
   if (id === 'home') { demo = null; demoFails = 0; renderHome(); } // the demo starts its current level over (the level screen changed the backdrop)
   if (id === 'achievements') renderAch();
 }
@@ -4118,7 +4178,7 @@ function renderBinds() {
 // ---------- secret hack menu ----------
 function updateHackTag() {
   $('hud').classList.toggle('practice', practice); $('pcBtns').hidden = !practice;
-  const n = cur && cur.id !== 'test' && world ? spList().length : 0; $('spSwitch').hidden = !n;
+  const n = cur && cur.id !== 'test' && from !== 'versus' && world ? spList().length : 0; $('spSwitch').hidden = !n;
   if (n) $('spLabel').textContent = spIdx ? `Start pos ${spIdx} / ${n}` : `Level start · ${n} start pos`;
   $('hackTag').textContent = [rp && (rp.kind === 'watch' ? 'Replay' : 'Macro'), practice && 'Practice', spIdx > 0 && cur?.id !== 'test' && 'Start pos', hacks.noclip && 'Noclip', hacks.speed !== 1 && hacks.speed + 'x', hacks.start > 0 && 'From ' + Math.round(hacks.start * 100) + '%',
     hacks.auto && 'Autoplay', hacks.path && 'Path'].filter(Boolean).join(' · ');
@@ -4509,7 +4569,7 @@ $('pResume').onclick = resumeGame;
 $('pRestart').onclick = () => restartGame();
 // The start position switcher: pick where attempts start; switching starts a new attempt there.
 function switchStart(d) {
-  const n = spList().length; if (!n || cur.id === 'test' || !(mode === 'play' || mode === 'dead')) return;
+  const n = spList().length; if (!n || cur.id === 'test' || from === 'versus' || !(mode === 'play' || mode === 'dead')) return;
   spIdx = (spIdx + d + n + 1) % (n + 1); checkpoints = []; spawnCache = null; restartGame(); updateHackTag();
 }
 $('spPrev').onclick = e => { switchStart(-1); e.currentTarget.blur(); };
@@ -4749,6 +4809,7 @@ async function netInit() {
   if (NET.uid) await cloudLoad();
   renderNetAll();
   pickStarterIcon();
+  vsRender(); vsFromLink();
 }
 // A brand-new player (no icon saved on this device, and none coming from a cloud save) gets a random approved community wave
 // icon, once. It's saved without a time, so it counts as untouched: an icon from your cloud save still replaces it.
@@ -4791,7 +4852,7 @@ function renderOnline() {
   if (onSort === 'mine') items = items.filter(it => it.author === NET.uid);
   const by = { liked: it => it.likes, rated: it => rateScore(it.uuid), hard: it => rateOf(it.uuid)?.hard || 0 }[onSort];
   items.sort((a, b) => (by ? by(b) - by(a) : 0) || b.created - a.created);
-  document.querySelectorAll('[data-sort=rated], [data-sort=hard]').forEach(b => { b.hidden = !XTR.ready; }); document.querySelector('.demonbar').hidden = !NET.supa;
+  document.querySelectorAll('[data-sort=rated], [data-sort=hard]').forEach(b => { b.hidden = !XTR.ready; }); document.querySelector('.demonbar').hidden = !XTR.ready;
   $('onMsg').textContent = (NET.slow && !NET.loaded.uploads ? 'Online levels can\'t be reached yet. ' : '')
     + (NET.write ? 'Upload your own from Create → Your levels.' : NET.supa ? 'Sign in under Settings → Account to upload and like levels.'
       : 'You can play online levels; uploading and likes need Contributor access to this game.');
@@ -4924,7 +4985,7 @@ function drawRate() {
   for (const b of $('rateStars').children) { b.classList.toggle('on', +b.dataset.star <= rating.stars); b.setAttribute('aria-pressed', String(+b.dataset.star === rating.stars)); }
 }
 $('rateDlg').addEventListener('keydown', e => e.stopPropagation());
-$('rateDlg').addEventListener('click', e => { const d = e.target.closest('button')?.dataset; if (d?.hard) { rating.hard = +d.hard; drawRate(); } else if (d?.star) { rating.stars = +d.star; drawRate(); } });
+$('rateDlg').addEventListener('click', e => { const d = e.target.closest('button')?.dataset; if (d?.hard || d?.star) $('rateMsg').textContent = ''; if (d?.hard) { rating.hard = +d.hard; drawRate(); } else if (d?.star) { rating.stars = +d.star; drawRate(); } });
 $('rateCancel').onclick = () => $('rateDlg').close();
 async function sendRate(del) {
   const t = NET.sb.from('ratings');
@@ -5032,6 +5093,253 @@ function moveDemon(id, dir) {
 const removeDemon = id => demonWrite(NET.sb.from('demon_list').delete().eq('id', id));
 const removeRecord = id => demonWrite(NET.sb.from('records').delete().eq('id', id));
 
+// ---------- versus: 1v1 on the same level ----------
+// A match is two browsers on one Supabase Realtime channel (broadcast only: nothing is stored, and no account is needed).
+// The host picks the level and says when to start. During play each side sends its position 4 times a second, in small
+// batches that the other draws half a second behind, so it moves smoothly. A finish is sent as the run itself and played
+// back by the other side (runTicks) before it counts. Everything received is another player's input: numbers are checked,
+// names go through esc() and level codes through decodeLevel().
+const VS_MIN = 180, VS_LAG = 500, VS_LOST = 12000; // shortest time limit (s), how far behind the opponent is drawn (ms), silence that counts as leaving (ms)
+const VS_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no letters or digits that look alike
+const vsRand = n => Array.from(crypto.getRandomValues(new Uint32Array(n)), v => VS_ABC[v % VS_ABC.length]).join('');
+const vsMe = { id: vsRand(12), guest: 'Guest ' + Math.floor(100 + Math.random() * 900) };
+let vs = null, vsQ = null, vsScore = store.get('zd-vs', { w: 0, l: 0 }), vsText = ''; // vs: the match; vsQ: looking for one
+const vsCard = () => ({ id: vsMe.id, name: NET.uid ? NET.defaultName : vsMe.guest, icon: [icon.shape, icon.c1, icon.c2] });
+function vsRead(c) { // the other side's card
+  if (!c || typeof c.id !== 'string' || c.id.length > 20) return null;
+  const n = (v, max) => Number.isInteger(v) && v >= 0 && v < max ? v : 0, i = Array.isArray(c.icon) ? c.icon : [];
+  return { id: c.id, name: String(c.name || 'Player').replace(/[\u0000-\u001f]/g, '').slice(0, 20), icon: { shape: n(i[0], SHAPES.length), c1: n(i[1], COLORS.length), c2: n(i[2], COLORS.length) } };
+}
+const vsSend = (k, body = {}) => { try { vs?.ch.send({ type: 'broadcast', event: 'm', payload: { k, from: vsMe.id, ...body } }); } catch (e) { /* offline: the silence check ends the match */ } };
+const vsLink = () => location.origin + location.pathname + '#vs=' + vs.code;
+const vsBusy = () => vs && (vs.phase === 'count' || vs.phase === 'play' || vs.phase === 'judge');
+
+function vsLevels() { // the invite's level menu
+  const opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`, had = $('vsLevel').value;
+  $('vsLevel').innerHTML = opt('', 'Random main level') + `<optgroup label="Main levels">${LEVELS.map(l => opt('m:' + l.id, `${l.name} (${l.diff})`)).join('')}</optgroup>`
+    + (customs.length ? `<optgroup label="Your levels">${customs.map(l => opt('c:' + l.id, l.name)).join('')}</optgroup>` : '')
+    + (onlineItems().length ? `<optgroup label="Online levels">${onlineItems().slice(0, 100).map(l => opt('o:' + l.key, l.name)).join('')}</optgroup>` : '');
+  $('vsLevel').value = had; if ($('vsLevel').selectedIndex < 0) $('vsLevel').selectedIndex = 0;
+}
+function vsPick(v) { // -> what the other side needs to load it
+  const main = LEVELS.find(l => 'm:' + l.id === v); if (main) return { main: main.id };
+  const own = v.startsWith('c:') ? customs.find(l => 'c:' + l.id === v) : v.startsWith('o:') ? findOnline(v.slice(2)) : null;
+  if (own) { const code = encodeLevel(levelObjects(own.code)); if (code.length <= 60000) return { name: own.name, code }; }
+  const pool = LEVELS.filter(l => ['Easy', 'Normal', 'Hard', 'Harder'].includes(l.diff) && l.id !== vs?.last); return { main: pool[Math.floor(Math.random() * pool.length)].id };
+}
+function vsLoad(d) { // the level to play, always the shipped version of a main level
+  const l = LEVELS.find(l => l.id === d?.main); if (l) return l.code === l.orig ? l : { ...l, code: l.orig };
+  if (typeof d?.code !== 'string' || d.code.length > 60000 || !d.code.startsWith('ICA2;') || decodeLevel(d.code).length < 3) return null;
+  return { id: 'vs', name: String(d.name || 'Level').slice(0, 40), code: d.code, hue: 200 };
+}
+function vsRender() {
+  if ($('versus').hidden) return;
+  const on = !!NET.sb;
+  $('vsRecord').textContent = vsScore.w + vsScore.l ? `${vsScore.w} won · ${vsScore.l} lost` : '';
+  if (!vs && !vsQ) vsLevels();
+  $('vsStart').hidden = !!(vs || vsQ); $('vsRoom').hidden = !(vs || vsQ); $('vsFind').disabled = $('vsInvite').disabled = !on;
+  $('vsMsg').textContent = vsText || (NET.ready && !on ? 'Versus works on the public version of the game.' : NET.reason === 'host' ? 'Versus can\'t be reached right now. Check your connection and reload.' : '');
+  if (!vs && !vsQ) return;
+  const invite = vs?.host && !vs.auto, alone = !vs?.opp;
+  $('vsCode').hidden = !(invite && alone); $('vsCode').textContent = invite ? vs.code : '';
+  $('vsCopy').hidden = !(invite && alone); $('vsGo').hidden = !(invite && !alone);
+  $('vsRoomTitle').textContent = vsQ ? 'Looking for an opponent…' : alone ? (invite ? 'Waiting for your friend' : 'Joining…') : `${vs.opp.name} is here`;
+  $('vsRoomText').textContent = vsQ ? (vsQ.long ? 'Nobody else is looking right now. You can keep waiting, or cancel and invite a friend.' : 'The match starts by itself when someone is found.')
+    : alone ? (invite ? 'Send them the link, or tell them the code. Keep this page open.' : 'Looking for the match…') : invite ? 'Start when you\'re both ready.' : vs.auto ? 'Get ready…' : `Waiting for ${vs.opp.name} to start the match.`;
+}
+const vsSay = t => { vsText = t; vsRender(); };
+function vsLeave() { // out of the queue and the match, telling the other side
+  vsText = '';
+  if (vsQ) { clearInterval(vsQ.timer); NET.sb.removeChannel(vsQ.ch); vsQ = null; }
+  if (!vs) return;
+  if (vsBusy()) { vsScore.l++; store.set('zd-vs', vsScore); }
+  vsSend('bye'); clearInterval(vs.timer); clearTimeout(vs.wait); const ch = vs.ch; setTimeout(() => NET.sb.removeChannel(ch), 400); // (after the goodbye is out)
+  vs = null; $('vsCount').hidden = $('vsHud').hidden = $('vsMark').hidden = true;
+}
+function vsEnter(code, host, auto, level) { // open a match's channel, as its host or its guest
+  vsLeave(); const m = vs = { code, host, auto, level, opp: null, phase: 'lobby', seen: 0, rtt: 200, began: performance.now(), ch: NET.sb.channel('vs-' + code, { config: { broadcast: { self: false } } }) };
+  m.ch.on('broadcast', { event: 'm' }, q => { if (vs === m) vsGot(q.payload || {}); }).subscribe(st => {
+    if (vs !== m) return;
+    if (st === 'SUBSCRIBED') { m.open = true; if (!host) vsSend('hi', { card: vsCard() }); }
+    else if ((st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') && !m.open) { vsLeave(); vsSay('Versus can\'t be reached right now. Try again in a moment.'); }
+  });
+  m.timer = setInterval(() => { if (vs === m) vsBeat(); }, 50); vsRender();
+}
+// 20 times a second while in a match. By the clock, not by counting: a browser runs a hidden tab's timers only once a second, or
+// even once a minute, and the host is often in another tab sending the invite. That's also why a "here" is answered at once
+// (messages do still arrive in a hidden tab), so a waiting host never looks gone.
+function vsBeat() {
+  const now = performance.now(), due = ms => { if (now - (vs.sent || 0) < ms) return false; vs.sent = now; return true; };
+  if (vs.open && !vs.opp && !vs.host && due(1000)) vsSend('hi', { card: vsCard() });
+  if (!vs.opp) { if (now - vs.began > 9000 && (!vs.host || vs.auto)) { const auto = vs.auto; vsLeave(); if (auto) vsFind(); else vsSay('Nobody is waiting with that code. Check it, or ask for a new invite.'); } return; }
+  if (now - vs.seen > VS_LOST && vs.phase !== 'over') return vsGone();
+  if (vs.phase !== 'play') { if (due(3000)) vsSend('here'); return; }
+  const t = now - vs.t0;
+  if (mode === 'play' || mode === 'dead') {
+    const m = p.cube ? 1 : p.ship ? 2 : p.ball ? 3 : p.ufo ? 4 : 0, far = usedHacks ? 0 : Math.min(99.99, p.x / world.end * 100);
+    if (far > vs.best) vs.best = far;
+    vs.out.push([Math.round(t), Math.round(p.x), Math.round(p.y), m + (p.mini ? 8 : 0) + (p.flip ? 16 : 0) + (mode === 'dead' ? 32 : 0), Math.round((m === 2 ? p.sa : m === 0 ? p.ang : p.rot) * 100) || 0, attempt]);
+  }
+  if (due(245)) { vsSend('pos', { s: vs.out, b: vs.best }); vs.out = []; }
+  const left = Math.max(0, vs.limit - t / 1000), txt = `${vs.opp.name} ${Math.floor(vs.oppBest)}% · ${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}`;
+  if ($('vsHud').textContent !== txt) $('vsHud').textContent = txt;
+  const s = vsAt(t - VS_LAG); $('vsMark').hidden = !s; if (s) $('vsMark').style.left = Math.min(100, Math.max(0, s[1] / world.end * 100)) + '%';
+  if (left <= 0) { vsSend('end', { b: vs.best }); vsJudge(); }
+}
+function vsGot(d) {
+  const o = vs.opp;
+  if (vs.host && d.k === 'hi') {
+    const c = vsRead(d.card); if (!c || c.id !== d.from) return;
+    if (o && o.id !== c.id) return vsSend('full', { to: c.id });
+    vsSend('yo', { to: c.id, card: vsCard(), auto: !!vs.auto }); if (o) return;
+    vs.opp = c; vs.seen = performance.now(); vs.ping = performance.now(); vsSend('ping'); SFX.checkpoint(); vsRender();
+    if (vs.auto) vs.wait = setTimeout(vsBegin, 1200);
+    return;
+  }
+  if (!vs.host && !o) {
+    if (d.to !== vsMe.id) return;
+    if (d.k === 'full') { vsLeave(); return vsSay('That match already has two players.'); }
+    if (d.k === 'yo') { const c = vsRead(d.card); if (c && c.id === d.from) { vs.opp = c; vs.auto = !!d.auto; vs.seen = performance.now(); vsRender(); } }
+    return;
+  }
+  if (!o || d.from !== o.id) return;
+  vs.seen = performance.now();
+  if (d.k === 'ping') vsSend('pong'); else if (d.k === 'here') vsSend('ok');
+  else if (d.k === 'pong' && vs.ping) vs.rtt = Math.min(1500, performance.now() - vs.ping);
+  else if (d.k === 'go' && !vs.host && !vsBusy()) vsCountdown(vsLoad(d.level), Math.min(6000, Math.max(500, +d.wait || 3000)));
+  else if (d.k === 'pos' && vs.phase === 'play') {
+    const b = +d.b; if (b > vs.oppBest && b < 100) vs.oppBest = b;
+    if (Array.isArray(d.s)) for (const s of d.s.slice(0, 40)) if (Array.isArray(s) && s.length === 6 && s.every(Number.isFinite)) vs.in.push(s);
+    if (vs.in.length > 200) vs.in.splice(0, vs.in.length - 200);
+  }
+  else if (d.k === 'end' && (vs.phase === 'play' || vs.phase === 'judge')) { const b = +d.b; if (b > vs.oppBest && b < 100) vs.oppBest = b; }
+  else if (d.k === 'won' && (vs.phase === 'play' || vs.phase === 'judge') && vs.oppTime == null) {
+    // it has to be a run that finishes, and not faster than the level can be played
+    const n = runTicks(vs.lv.code, readRun({ log: d.log })), t = +d.t; if (!n || !(t >= n * STEP * 1000 - 250) || t > performance.now() - vs.t0 + 3000) return;
+    vs.oppTime = t; vs.oppBest = 100; vsJudge();
+  }
+  else if (d.k === 'again' && vs.phase === 'over') { vs.oppAgain = true; $('vsNote').textContent = `${o.name} wants a rematch.`; vsRematch(); }
+  else if (d.k === 'bye') vsGone();
+}
+function vsBegin() { // host: pick the level and start both sides together
+  if (!vs?.host || !vs.opp || vsBusy()) return;
+  const level = vsPick(vs.level || ''), lv = vsLoad(level); if (!lv) return vsSay('That level can\'t be played in a match.');
+  vs.last = level.main; vsSend('go', { level, wait: 3600 - vs.rtt / 2 }); vsCountdown(lv, 3600);
+}
+function vsCountdown(lv, wait) {
+  if (!lv) { vsLeave(); return vsSay('The level didn\'t arrive in one piece. Try again.'); }
+  Object.assign(vs, { lv, phase: 'count', in: [], out: [], best: 0, oppBest: 0, oppTime: null, myTime: null, again: false, oppAgain: false }); vsText = '';
+  mode = 'menu'; world = worldFor(lv.code); baseHue = lv.hue ?? 200; camX = -W / S * 0.3; show(null);
+  $('vsCountLv').textContent = lv.name; $('vsCountWho').textContent = `You vs ${vs.opp.name}`; $('vsCount').hidden = false; document.activeElement?.blur();
+  const m = vs, at = performance.now() + wait;
+  const beat = () => {
+    if (vs !== m || m.phase !== 'count') return;
+    const left = at - performance.now(); if (left <= 0) return vsPlay();
+    const n = String(Math.min(3, Math.ceil(left / 1000))); if ($('vsCountN').textContent !== n) { $('vsCountN').textContent = n; tone('square', 440, 0, 0.08, 0.08); }
+    m.wait = setTimeout(beat, Math.min(left, 50));
+  };
+  $('vsCountN').textContent = ''; beat();
+}
+function vsPlay() {
+  $('vsCount').hidden = true; vs.phase = 'play'; vs.limit = Math.max(VS_MIN, Math.ceil(duration(worldFor(vs.lv.code)) * 2.5));
+  vs.t0 = performance.now(); play(vs.lv, 'versus', true); $('vsHud').hidden = false;
+  if (cheating()) toast('Hacks are on, so your runs don\'t count in this match');
+}
+function vsFinished() { // called by win(): your run reached the end
+  if (!vs || vs.phase !== 'play') return go('versus');
+  if (usedHacks || !lastRun) { toast('Hacks were on, so that finish doesn\'t count'); return restartGame(); }
+  vs.myTime = performance.now() - vs.t0; vs.best = 100; vsSend('won', { t: Math.round(vs.myTime), log: lastRun.log }); vsJudge();
+}
+function vsJudge() { // stop playing; if both finished within a moment of each other the faster one wins, so wait for a late message
+  if (vs.phase === 'judge') return; vs.phase = 'judge';
+  songStop(); rp = null; held = false; inputs.length = 0; mode = 'win'; $('hud').hidden = true; $('vsMark').hidden = $('vsHud').hidden = true;
+  $('vsTitle').textContent = vs.myTime != null ? 'Finished!' : 'Match over'; $('vsWhy').textContent = 'Checking the result…'; $('vsStats').innerHTML = ''; $('vsNote').textContent = '';
+  $('vsAgain').hidden = true; show('vsdone');
+  const m = vs; m.wait = setTimeout(() => { if (vs === m && m.phase === 'judge') vsOver(); }, 1500);
+}
+function vsOver(left) {
+  const a = vs.myTime ?? Infinity, b = vs.oppTime ?? Infinity, name = vs.opp.name, x = Math.floor(vs.best * 100), y = Math.floor(vs.oppBest * 100);
+  const r = left ? 1 : a !== b ? (a < b ? 1 : -1) : Math.sign(x - y), time = t => (t / 1000).toFixed(2) + ' s';
+  if (r) { vsScore[r > 0 ? 'w' : 'l']++; store.set('zd-vs', vsScore); }
+  vs.phase = 'over'; $('vsCount').hidden = true; $('vsTitle').textContent = r > 0 ? 'You win!' : r < 0 ? 'You lose' : 'Draw';
+  $('vsWhy').textContent = left ? `${name} left the match.` : r > 0 ? (vs.myTime != null ? `You finished ${vs.lv.name} first.` : 'Time ran out, and you got furthest.') : r < 0 ? (vs.oppTime != null ? `${name} finished ${vs.lv.name} first.` : `Time ran out, and ${name} got furthest.`) : 'Time ran out, and you both got equally far.';
+  const row = (n, t, q) => `<dt>${esc(n)}</dt><dd>${t != null ? 'Finished in ' + time(t) : (q / 100).toFixed(2) + '%'}</dd>`;
+  $('vsStats').innerHTML = row('You', vs.myTime, x) + row(name, vs.oppTime, y) + `<dt>All time</dt><dd>${vsScore.w} won · ${vsScore.l} lost</dd>`;
+  $('vsNote').textContent = ''; $('vsAgain').hidden = !!left; $('vsAgain').disabled = false; $('vsAgain').textContent = 'Rematch'; show('vsdone');
+}
+function vsGone() { // the other side left or went silent
+  if (vsBusy()) { const had = vs.phase !== 'judge'; if (had) { songStop(); rp = null; held = false; inputs.length = 0; mode = 'win'; $('hud').hidden = $('vsMark').hidden = $('vsHud').hidden = true; } vsOver(vs.myTime == null && vs.oppTime == null); }
+  else if (vs.phase !== 'over') { const n = vs.opp.name, back = vs.host && !vs.auto ? [vs.code, vs.level] : null; vsLeave(); if (back) vsEnter(back[0], true, false, back[1]); vsSay(`${n} left.`); return; }
+  $('vsNote').textContent = `${vs.opp.name} left.`; $('vsAgain').hidden = true; vs.gone = true;
+}
+function vsRematch() { if (vs?.again && vs.oppAgain && vs.host) vsBegin(); }
+$('vsAgain').onclick = () => { vs.again = true; vsSend('again'); $('vsAgain').disabled = true; $('vsAgain').textContent = 'Waiting…'; vsRematch(); };
+$('vsLeave').onclick = () => { vsLeave(); go('versus'); };
+$('vsCancel').onclick = () => { vsLeave(); vsRender(); };
+$('vsGo').onclick = vsBegin;
+$('vsCopy').onclick = () => navigator.clipboard.writeText(vsLink()).then(() => toast('Invite link copied'), () => toast('Your browser blocked copying. Tell your friend the code instead.'));
+$('vsInvite').onclick = () => { vsText = ''; vsEnter(vsRand(5), true, false, $('vsLevel').value); };
+$('vsFind').onclick = () => { vsText = ''; vsFind(); };
+$('vsJoinForm').onsubmit = e => { e.preventDefault(); vsJoin($('vsCodeIn').value); };
+function vsJoin(text) {
+  const code = String(text).trim().toUpperCase(); if (!NET.sb) return;
+  if (code.length !== 5 || [...code].some(c => !VS_ABC.includes(c))) return vsSay('A code is 5 letters and numbers, like the one your friend sees.');
+  vsText = ''; vsEnter(code, false, false);
+}
+function vsFromLink() { // an invite link: #vs=CODE
+  const m = /^#vs=([A-Za-z0-9]{5})$/.exec(location.hash); if (!m) return;
+  history.replaceState(null, '', location.pathname + location.search); go('versus'); vsJoin(m[1]);
+}
+addEventListener('hashchange', () => { if (NET.ready && !inGame() && mode !== 'edit') vsFromLink(); });
+if (/^#vs=/.test(location.hash)) { show('versus'); $('vsMsg').textContent = 'Connecting…'; }
+addEventListener('pagehide', () => { if (vs) vsSend('bye'); });
+
+// The queue: everyone looking is in one presence list, in the order they came. In that order the 1st asks the 2nd, the 3rd the
+// 4th and so on; the one asked says yes, and both go to a match of their own. After a few tries without an answer you ask someone
+// else, so a player whose browser died can't block the queue.
+function vsFind() {
+  vsLeave(); const q = vsQ = { ask: null, since: performance.now(), skip: new Map(), ch: NET.sb.channel('vs-queue', { config: { broadcast: { self: false }, presence: { key: vsMe.id } } }) };
+  const say = (k, to, room) => q.ch.send({ type: 'broadcast', event: 'q', payload: { k, from: vsMe.id, to, room } });
+  const look = () => {
+    if (vsQ !== q) return; const now = performance.now();
+    if (!q.long && now - q.since > 12000) { q.long = true; vsRender(); }
+    if (q.ask) { if (now - q.ask.at < 3000) return; q.skip.set(q.ask.to, now); q.ask = null; }
+    const all = Object.entries(q.ch.presenceState()).map(([id, v]) => [id, +v[0]?.t || 0]).sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1)).map(v => v[0]);
+    const i = all.indexOf(vsMe.id); if (i < 0) return;
+    const free = all.filter(id => id !== vsMe.id && !(now - q.skip.get(id) < 15000));
+    const to = i % 2 === 0 && free.includes(all[i + 1]) ? all[i + 1] : now - q.since > 5000 && Math.random() < 0.4 ? free[Math.floor(Math.random() * free.length)] : null;
+    if (to) { q.ask = { to, at: now, room: 'Q' + vsRand(12) }; say('ask', to, q.ask.room); }
+  };
+  q.ch.on('presence', { event: 'sync' }, look).on('broadcast', { event: 'q' }, ({ payload: d }) => {
+    if (vsQ !== q || d?.to !== vsMe.id || typeof d.from !== 'string' || !/^Q[A-Z0-9]{12}$/.test(d.room)) return;
+    if (d.k === 'ask' && (!q.ask || (q.ask.to === d.from && d.from < vsMe.id))) { say('yes', d.from, d.room); setTimeout(() => { if (vsQ === q) vsEnter(d.room, false, true); }, 150); q.ask = { to: d.from, at: performance.now(), room: '' }; }
+    else if (d.k === 'yes' && q.ask?.room === d.room) vsEnter(d.room, true, true);
+  }).subscribe(st => {
+    if (vsQ !== q) return;
+    if (st === 'SUBSCRIBED') q.ch.track({ t: Date.now() }); else if ((st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') && !q.long) { vsLeave(); vsSay('Versus can\'t be reached right now. Try again in a moment.'); }
+  });
+  q.timer = setInterval(look, 1000); vsRender();
+}
+// Where the opponent was at time t: between the two samples around it (not across a respawn)
+function vsAt(t) {
+  const a = vs?.in; if (!a?.length) return null;
+  let i = a.length - 1; while (i > 0 && a[i][0] > t) i--;
+  const s = a[i], n = a[i + 1]; if (!n || n[5] !== s[5] || n[0] <= s[0] || t < s[0]) return s;
+  const f = Math.min(1, (t - s[0]) / (n[0] - s[0])); return [t, s[1] + (n[1] - s[1]) * f, s[2] + (n[2] - s[2]) * f, s[3], s[4] + (n[4] - s[4]) * f, s[5]];
+}
+function vsDraw(g) { // the opponent: see-through, with its trail and name
+  if (!vs || vs.phase !== 'play') return;
+  const t = performance.now() - vs.t0 - VS_LAG, s = vsAt(t); if (!s) return;
+  const [, x, y, f, a] = s, m = f & 7, k = f & 8, flip = !!(f & 16), ic = vs.opp.icon, c = (k ? CUBE_MINI : 1), ang = a / 100;
+  g.save(); g.globalAlpha = f & 32 ? 0.2 : 0.55;
+  if (m === 0) {
+    g.beginPath(); for (const q of vs.in) if (q[5] === s[5] && q[0] <= t && q[0] > t - 1500 && !(q[3] & 7)) g.lineTo(q[1], q[2]);
+    g.lineTo(x, y); g.strokeStyle = COLORS[ic.c1]; g.lineWidth = 5; g.lineJoin = 'round'; g.stroke(); drawIcon(g, x, y, ang, WAVE_S * (k ? 0.6 : 1), ic);
+  } else if (m === 2) drawShip(g, x, y, ang, c, ic, flip); else if (m === 4) drawUfo(g, x, y, c, ic, flip); else if (m === 3) drawBall(g, x, y, ang, c, ic); else drawCube(g, x, y, ang, c, ic);
+  g.globalAlpha = 0.85; g.font = '700 15px "Space Mono", monospace'; g.textAlign = 'center'; g.lineWidth = 4; g.lineJoin = 'round'; g.strokeStyle = '#0c0e1c'; g.fillStyle = '#fff';
+  g.strokeText(vs.opp.name, x, y - 40); g.fillText(vs.opp.name, x, y - 40); g.restore();
+}
+
 // ---------- input ----------
 const inGame = () => mode === 'play' || mode === 'dead';
 addEventListener('keydown', e => {
@@ -5049,7 +5357,7 @@ addEventListener('keydown', e => {
   if (mode === 'edit' && !e.target.closest?.('input, textarea')) return editorKey(e);
   if (e.code === 'Escape' && mode === 'menu') { // Esc backs out of any menu screen to home
     const open = document.querySelector('.screen:not([hidden])');
-    if (open && open.id !== 'home' && open.id !== 'done') { e.preventDefault(); return go(open.id === 'demons' ? 'online' : 'home'); }
+    if (open && open.id !== 'home' && open.id !== 'done' && open.id !== 'vsdone') { e.preventDefault(); return go(open.id === 'demons' ? 'online' : 'home'); }
   }
   if (!$('levels').hidden && (e.code === 'ArrowDown' || e.code === 'ArrowUp')) {
     e.preventDefault();
@@ -5175,6 +5483,7 @@ const TOURS = {
     { screen: 'home', title: 'Welcome to ICA Dash', text: 'It takes one button: hold to climb at 45°, let go to dive. Get through each level without touching a wall, a spike or a saw.' },
     { screen: 'home', target: '#home .menu .primary', title: 'Play', text: () => '15 levels, from Easy to Extreme; beating one unlocks the next. ' + (matchMedia('(hover: none) and (pointer: coarse)').matches
       ? 'Touch and hold the screen to climb; tap II to pause.' : `Hold ${climbKeys()}, the mouse or the screen to climb. ${keyName(keys.exit)} pauses.`) },
+    { screen: 'home', target: '#home [data-go=versus]', title: 'Versus', text: 'Race a friend with an invite link, or find someone to play against. First to finish the level wins.' },
     { screen: 'settings', target: '#binds', title: 'Keybinds', text: 'Change your keys here: click a slot, then press the key you want. You can have up to three climb keys.' },
     { screen: 'settings', target: () => shown($('acctAuth')) ? $('acctAuth') : $('acctStatus'), title: 'Make an account',
       text: "Playing never needs one. An account (a username and a password, here) lets you upload levels, like other people's, and keep your progress in the cloud." },
