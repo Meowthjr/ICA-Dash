@@ -3304,20 +3304,28 @@ function paintSel(g, z, x0, x1, y0, y1) {
 const BG = { c: null, key: '' };
 function drawBg(hue) {
   if (lowDetail) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = `hsl(${Math.round(hue)},65%,17%)`; ctx.fillRect(0, 0, W, H); return; } // low detail: one flat colour
-  const sz = 150 * S, hq = Math.round(hue), wd = Math.ceil((W + sz) * dpr) + 2, hd = Math.ceil(H * dpr), key = hq + ',' + wd + ',' + hd + ',' + dpr;
+  // Repainting a screen-sized gradient with its squares for every degree of a colour fade cost whole frames, right at the speed
+  // portals. So the background has two cheap parts: the gradient, one thin strip that's stretched over the screen, and the
+  // squares on a see-through layer that keeps its tint during the fade (at 9% opacity it doesn't show). Once the colour has
+  // settled (a fade's last degrees come slowly, so that's 90 frames without a change) the squares get the new tint, both are put together, and each frame copies one picture again.
+  const sz = 150 * S, hq = Math.round(hue), wd = Math.ceil((W + sz) * dpr) + 2, hd = Math.ceil(H * dpr), size = wd + ',' + hd + ',' + dpr, key = hq + ',' + size;
+  const canvas = (name, w, h) => { const c = BG[name] ??= document.createElement('canvas'); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return c; };
   if (BG.key !== key) {
-    BG.key = key; const c = BG.c ??= document.createElement('canvas');
-    // a colour change repaints it in place; only a new size reallocates it (that's a graphics memory allocation each time)
-    if (c.width !== wd || c.height !== hd) { c.width = wd; c.height = hd; }
-    const g = c.getContext('2d', { alpha: false }); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, `hsl(${hq},65%,27%)`); bg.addColorStop(1, `hsl(${hq},70%,10%)`);
-    g.fillStyle = bg; g.fillRect(0, 0, wd / dpr, H);
-    g.strokeStyle = `hsla(${hq},90%,75%,.09)`; g.lineWidth = 2; g.beginPath();
-    for (let x = 0; x < W + sz; x += sz) for (let y = 0; y < H; y += sz) g.rect(x + 10, y + 10, sz - 20, sz - 20);
-    g.stroke();
+    BG.key = key; BG.still = 0;
+    const g = canvas('strip', 4, 256).getContext('2d', { alpha: false }), bg = g.createLinearGradient(0, 0, 0, 256);
+    bg.addColorStop(0, `hsl(${hq},65%,27%)`); bg.addColorStop(1, `hsl(${hq},70%,10%)`); g.fillStyle = bg; g.fillRect(0, 0, 4, 256);
+  } else BG.still++;
+  if (BG.gridKey !== size || (BG.still === 90 && BG.gridHue !== hq)) {
+    BG.gridKey = size; BG.gridHue = hq; const q = canvas('grid', wd, hd).getContext('2d');
+    q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, wd, hd); q.setTransform(dpr, 0, 0, dpr, 0, 0);
+    q.strokeStyle = `hsla(${hq},90%,75%,.09)`; q.lineWidth = 2; q.beginPath();
+    for (let x = 0; x < W + sz; x += sz) for (let y = 0; y < H; y += sz) q.rect(x + 10, y + 10, sz - 20, sz - 20);
+    q.stroke();
   }
-  const off = -((camX * S * 0.25) % sz + sz) % sz;
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(BG.c, Math.round(off * dpr), 0);
+  const layers = (g, x) => { g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(BG.strip, 1, 0, 2, 256, 0, 0, wd, hd); g.drawImage(BG.grid, x, 0); };
+  if (BG.still === 94) layers(canvas('c', wd, hd).getContext('2d', { alpha: false }), 0);
+  const off = Math.round((-((camX * S * 0.25) % sz + sz) % sz) * dpr);
+  if (BG.still < 94) layers(ctx, off); else { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(BG.c, off, 0); }
 }
 
 const trailColour = () => COLORS[icon.c2 === 11 ? icon.c1 : icon.c2]; // see the trail notes in draw()
