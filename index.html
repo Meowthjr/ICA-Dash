@@ -152,12 +152,52 @@ button.lv:focus-visible { outline: 0; } button.lv:focus-visible .art { outline: 
 #homeTiles { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 body:has(#home:not([hidden])) .navhome { visibility: hidden; } /* the big logo is right there */
 #homePlay b { color: var(--t1); }
-#homePlay #c { position: absolute; pointer-events: none; border-radius: 14px; } /* (its own corners: with only the tile's, Chrome left a white block under it) */
+.art #c { position: absolute; pointer-events: none; border-radius: 14px; } /* (its own corners: with only the tile's, Chrome left a white block under it) */
 @media (hover: hover) { #homePlay:hover .go { scale: 1.08; background: #fff; } }
 .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: clamp(18px, 4vh, 36px); }
 .links button { display: flex; align-items: center; gap: 9px; }
 #homeMore { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
 .controls { color: var(--t3); font-size: 14px; line-height: 20px; text-align: center; text-wrap: balance; margin-top: 8px; }
+
+/* a level's own page */
+.lvtop { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px 32px; align-items: center; }
+#lvPlayArt { cursor: pointer; }
+#lvPlayArt .go { width: 64px; height: 64px; left: 16px; bottom: 16px; } #lvPlayArt .go .ic { width: 30px; height: 30px; }
+#lvPlayArt:disabled .go { display: none; }
+@media (hover: hover) { #lvPlayArt:not(:disabled):hover .art { scale: 1.012; } #lvPlayArt:hover .go { background: #fff; } }
+.lvinfo { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; min-width: 0; }
+.lvinfo h2 { font-weight: 800; font-size: clamp(30px, 3.6vw, 44px); line-height: 1.12; letter-spacing: -.035em; overflow-wrap: anywhere; text-wrap: balance; }
+.lvinfo .note { overflow-wrap: anywhere; }
+.lvby { color: var(--t2); } .lvinfo .lvby button { background: none; box-shadow: none; padding: 0; min-height: 0; border-radius: 4px; color: var(--t1); font-size: 16px; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 30%, transparent); text-underline-offset: 4px; }
+.lvinfo .btnrow { margin-top: 6px; } .lvinfo .btnrow .primary { min-width: 116px; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; padding: 2px 9px; font-weight: 600; font-size: 14px; line-height: 22px; color: var(--t1); box-shadow: inset 0 0 0 1.5px var(--edge); }
+.badge.full { background: var(--pri); color: var(--on-pri); box-shadow: none; }
+.badge .ic { width: 14px; height: 14px; stroke-width: 3; }
+.facts .badge { font-size: 12.5px; line-height: 18px; padding: 0 7px; border-radius: 6px; }
+.lvgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.lvcol { display: grid; gap: 20px; min-width: 0; }
+.lvgrid .panel { width: auto; max-height: none; }
+.lvgrid.solo > :first-child { display: none; } .lvgrid.solo > :last-child { grid-column: 1 / -1; grid-template-columns: inherit; align-items: start; }
+.lvgrid .stat > :nth-last-child(-n+2) { border-bottom: 0; padding-bottom: 0; } .lvgrid .stat > :nth-child(-n+2) { padding-top: 0; }
+.score { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 24px; align-items: center; }
+.score .big { font-weight: 800; font-size: 50px; line-height: 54px; letter-spacing: -.04em; }
+.stars { --p: 0%; font-size: 17px; line-height: 22px; letter-spacing: 2px; background: linear-gradient(90deg, #ffb400 var(--p), var(--edge) var(--p)); background-clip: text; -webkit-background-clip: text; color: transparent; width: max-content; }
+.votes { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 3px 10px; align-items: center; font-size: 13px; line-height: 17px; color: var(--t3); font-variant-numeric: tabular-nums; margin: 0; }
+.votes i { display: block; height: 7px; border-radius: 4px; background: var(--edge); overflow: hidden; } .votes i::after { content: ""; display: block; height: 100%; width: var(--w); border-radius: 4px; background: var(--t2); }
+.votes b { font-weight: 400; } .votes .top { color: var(--t1); font-weight: 600; } .votes .top + i::after { background: var(--t1); }
+.lvmine { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; padding-top: 14px; border-top: 1px solid var(--hair); }
+.lvmine .note { flex: 1 1 200px; }
+#lvDeathsChart .dtchart { height: 72px; cursor: default; }
+.lvgrid .dlrecs { margin: -8px 0 0; } .lvgrid .dlrecs li:first-child { border-top: 0; }
+/* a row in a list opens the level's page; its buttons still work on their own */
+.board .row { position: relative; }
+.row .name button { background: none; box-shadow: none; padding: 0; min-height: 0; border-radius: 4px; font: inherit; letter-spacing: inherit; color: var(--t1); text-align: left; overflow-wrap: anywhere; }
+.row .name button::after { content: ""; position: absolute; inset: 0 -10px; border-radius: 12px; }
+.row .name button:active { scale: 1; }
+.row .name button:focus-visible { outline: 0; } .row .name button:focus-visible::after { outline: 3px solid var(--t1); outline-offset: -4px; }
+.row :is(.acts, .facts a, .facts button, .dlrecs) { position: relative; z-index: 1; }
+@media (hover: hover) { .row:has(.name button:hover) .art { scale: 1.035; } .row .art { transition: scale .45s var(--spring); } .row .name button:hover { background: none; } }
 
 /* lists: your levels, online, the demon list */
 .board { background: var(--panel); border-radius: 14px; box-shadow: inset 0 0 0 1.5px var(--hair); padding: 4px 16px; }
@@ -276,10 +316,10 @@ input:focus-visible + .tog, input:focus-visible + .hchk { outline: 3px solid var
 #vsCount p { font-size: 18px; color: var(--t2); }
 #vsCount h2 { font-size: clamp(32px, 6vw, 54px); line-height: 1.15; letter-spacing: -.035em; font-weight: 800; overflow-wrap: anywhere; }
 #vsCount b { font-weight: 800; letter-spacing: -.04em; font-size: clamp(110px, 28vh, 220px); line-height: 1; font-variant-numeric: tabular-nums; }
-.stat { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 22px; margin: 0; font-size: 15px; line-height: 23px; }
+.stat { display: grid; grid-template-columns: auto minmax(0, 1fr); margin: 0; font-size: 15px; line-height: 23px; }
 .stat dt, .stat dd { padding: 10px 0; border-bottom: 1px solid var(--hair); }
-.stat dt { font-weight: 600; }
-.stat dd { margin: 0; color: var(--t2); text-align: right; font-variant-numeric: tabular-nums; }
+.stat dt { font-weight: 600; padding-right: 22px; }
+.stat dd { margin: 0; color: var(--t2); text-align: right; }
 
 /* pause */
 #pause, #done, #vsdone { align-items: center; }
@@ -351,6 +391,7 @@ body:has(#done:not([hidden])) #toast { top: calc(12px + env(safe-area-inset-top,
 .ratehard { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .ratehard button { padding: 8px 4px; background: var(--well); }
 .ratehard [aria-pressed=true], .ratehard [aria-pressed=true]:hover { background: var(--pri); color: var(--on-pri); }
+#rateWord { font-weight: 600; color: var(--t1); min-height: 23px; margin-top: -6px; }
 .ratestars { display: flex; gap: 2px; margin-left: -6px; }
 .ratestars button, .ratestars button:hover { background: none; box-shadow: none; padding: 2px 6px; font-size: 36px; line-height: 1; color: var(--edge); }
 .ratestars button.on, .ratestars button.on:hover { color: #ffb400; }
@@ -454,6 +495,7 @@ input:checked + .hdot::after { width: 8px; height: 8px; border: 0; border-radius
 
 /* narrower windows and phones */
 @media (max-width: 860px) {
+  .lvtop, .lvgrid { grid-template-columns: minmax(0, 1fr); }
   .garage { grid-template-columns: minmax(0, 1fr); }
   .window { position: static; }
   .window canvas { aspect-ratio: 3 / 1; }
@@ -481,6 +523,7 @@ input:checked + .hdot::after { width: 8px; height: 8px; border: 0; border-radius
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; }
   .tiles .lv b { font-size: 15px; line-height: 22px; margin-top: 8px; } .tiles .lv small { font-size: 13px; line-height: 18px; }
   .vsbox { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .lvgrid, .lvcol { gap: 14px; } #lvActs { width: 100%; } #lvActs .primary { flex: 1 1 100%; } #lvActs button { flex: 1; }
   .goals { grid-template-columns: minmax(0, 1fr); }
   .setrow { flex-wrap: wrap; }
   .setrow:has(.field, .btnrow) > span:first-child { flex-basis: 100%; }
@@ -647,6 +690,20 @@ input:checked + .hdot::after { width: 8px; height: 8px; border: 0; border-radius
   </div>
 </section>
 
+<section class="screen" id="level" hidden>
+  <div class="wrap">
+    <button class="quiet" id="lvBack" style="align-self:flex-start;margin:-14px 0 -14px -12px">Back</button>
+    <div class="lvtop">
+      <button class="lv" id="lvPlayArt" tabindex="-1" aria-hidden="true"><span class="art" id="lvLive"><span class="go"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg></span></span></button>
+      <div class="lvinfo"><h2 id="lvTitle" tabindex="-1"></h2><p class="lvby" id="lvBy"></p><div class="badges" id="lvBadges"></div><p class="note" id="lvAbout"></p><div class="btnrow" id="lvActs"></div><div class="btnrow" id="lvMore"></div></div>
+    </div>
+    <div class="lvgrid" id="lvGrid">
+      <div class="lvcol"><div class="panel" id="lvRates"></div><div class="panel" id="lvMods" hidden></div><div class="panel" id="lvRecs" hidden></div></div>
+      <div class="lvcol"><div class="panel" id="lvYou"></div><div class="panel"><h3>About this level</h3><dl class="stat" id="lvFacts"></dl></div></div>
+    </div>
+    <div id="lvOthers" hidden><h3 id="lvOthersT" style="margin-bottom:14px"></h3><div class="tiles" id="lvOthersList"></div></div>
+  </div>
+</section>
 <section class="screen" id="create" hidden>
   <div class="wrap mid">
     <div class="head"><div><h2>Your levels</h2><span class="label" id="myCount"></span></div><button class="primary" id="newLevel">New level</button></div>
@@ -824,7 +881,7 @@ input:checked + .hdot::after { width: 8px; height: 8px; border: 0; border-radius
     <div class="head"><div><h2>Online levels</h2><span class="label" id="onCount"></span></div><div class="seg"><button data-go="online" aria-current=true>All levels</button><button class=demonbar data-go="demons" hidden>Demon list</button></div></div>
     <div class="tools">
       <input type="search" class="field" id="onSearch" placeholder="Search levels or players" aria-label="Search online levels">
-      <div class="seg" role="group" aria-label="Sort by"><button data-sort="new" aria-pressed="true">Newest</button><button data-sort="liked" aria-pressed="false">Most liked</button><button data-sort="rated" aria-pressed="false">Top rated</button><button data-sort="hard" aria-pressed="false">Hardest</button><button data-sort="mine" aria-pressed="false">Mine</button></div>
+      <div class="seg" role="group" aria-label="Sort by"><button data-sort="new" aria-pressed="true">Newest</button><button data-sort="liked" aria-pressed="false">Most liked</button><button data-sort="rated" aria-pressed="false">Top rated</button><button data-sort="hard" aria-pressed="false">Hardest</button><button data-sort="feat" aria-pressed="false" hidden>Featured</button><button data-sort="mine" aria-pressed="false">Mine</button></div>
     </div>
     <p class="note" id="onMsg"></p>
     <div class="board" id="onList"></div>
@@ -949,10 +1006,17 @@ input:checked + .hdot::after { width: 8px; height: 8px; border: 0; border-radius
 <dialog class="tutdlg" id="rateDlg" closedby="any" aria-labelledby="rateTitle">
   <h2 id="rateTitle">Rate this level</h2>
   <p id="rateName"></p>
-  <span class="label" id="rateHardL">How hard is it?</span><div class="ratehard" id="rateHard" role="group" aria-labelledby="rateHardL"></div>
-  <span class="label" id="rateStarsL">How good is it?</span><div class="ratestars" id="rateStars" role="group" aria-labelledby="rateStarsL"></div>
+  <span class="label" id="rateHardL">How hard is it?</span><div class="ratehard" id="rateHard" role="group" aria-labelledby="rateHardL"></div><p id="rateNote"></p>
+  <span class="label" id="rateStarsL">How good is it?</span><div class="ratestars" id="rateStars" role="group" aria-labelledby="rateStarsL"></div><p id="rateWord" aria-live="polite"></p>
   <p class="warn" id="rateMsg"></p>
   <div class="btnrow"><button class="primary" id="rateSave">Save rating</button><button class="ghost" id="rateDel">Remove my rating</button><button class="ghost" id="rateCancel">Cancel</button></div>
+</dialog>
+<dialog class="tutdlg" id="aboutDlg" closedby="any" aria-labelledby="aboutTitle">
+  <h2 id="aboutTitle">Describe your level</h2>
+  <p>Everyone who opens its page can read this.</p>
+  <textarea class="field" id="aboutText" maxlength="200" aria-label="Description" aria-describedby="aboutLeft"></textarea>
+  <p class="label" id="aboutLeft"></p>
+  <div class="btnrow"><button class="primary" id="aboutSave">Save</button><button id="aboutCancel">Cancel</button></div>
 </dialog>
 <dialog class="tutdlg" id="deathDlg" closedby="any" aria-labelledby="dtTitle">
   <h2 id="dtTitle">Death tracker</h2>
@@ -2412,6 +2476,7 @@ let demo = null, demoFails = 0;
 const DFX = { // the same trail breaks as FX makes for the real player
   corner() { const s = demo.s; if (hasBody(s)) return; demo.tr.push([s.x, s.y]); if (s.dual) demo.tr2.push([s.x, s.y2]); },
   trail(k, x, y) { (k === 1 ? demo.tr : demo.tr2).push([x, y]); },
+  orb() {}, coin() {}, // no flash behind a menu
   portal(o) {
     const s = demo.s, both = (...q) => { demo.tr.push(...q.map(v => v && [s.x, v[0]])); if (s.dual) demo.tr2.push(...q.map(v => v && [s.x, v[1]])); };
     if (o.k === 'T' && !o.v && !s.cube && !s.ball) { const d = teleportShift(world, o); if (d) both([s.y, s.y2], null, [s.y + d, s.y2 - d]); }
@@ -2421,14 +2486,14 @@ const DFX = { // the same trail breaks as FX makes for the real player
   },
 };
 function demoStart() {
-  const l = LEVELS[nextLevel()]; world = worldFor(l.code); hue = baseHue = l.hue; // the level the tile names
+  const l = $('level').hidden ? LEVELS[nextLevel()] : pageLv.l; world = worldFor(l.code); hue = baseHue = l.hue ?? 200; // the level the tile names
   const s = freshState(); s.y2 = VH - s.y;
   demo = { s, plan: [], sub: 0, hold: false, tr: [[s.x, s.y]], tr2: [], ang: Math.PI / 4, rot: 0 };
 }
 function demoStep(dt) {
   let idx = Math.floor(demo.sub / K_DEC + 1e-9);
   if (idx >= demo.plan.length) {
-    demo.plan = (findPath(world, stateOf(demo.s), 120, 20000, demo.hold) || []).slice(0, 60); demo.sub = 0; idx = 0;
+    demo.plan = (findPath(world, stateOf(demo.s), 120, $('level').hidden || LEVELS.includes(pageLv.l) ? 20000 : 1500, demo.hold) || []).slice(0, 60); demo.sub = 0; idx = 0;
     if (!demo.plan.length) { demo = null; demoFails++; return; }
   }
   demo.hold = demo.plan[idx]; demo.sub += dt / STEP;
@@ -2537,14 +2602,14 @@ function startPosState(o) {
     pi: world.portals.filter(q => q.x * B <= x).length, vy: 0, vy2: 0, gnd: false, gnd2: false, dash: null };
   setBand(s, y); s.y2 = mirrorY(s, y); return s; // its band lines up on it, like a portal's
 }
-const NAV = { home: 'home', levels: 'levels', online: 'online', demons: 'online', versus: 'versus', create: 'create', icons: 'icons', achievements: 'achievements', settings: 'settings' }; // screen -> its tab in the menu bar
+const NAV = { home: 'home', levels: 'levels', online: 'online', demons: 'online', level: 'online', versus: 'versus', create: 'create', icons: 'icons', achievements: 'achievements', settings: 'settings' }; // screen -> its tab in the menu bar
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.hidden = s.id !== id);
-  const menu = !!NAV[id], host = id === 'home' ? $('homeLive') : document.body;
-  if (cv.parentElement !== host) { host.prepend(cv); resize(); } // on the home screen the game plays inside the first tile
+  const menu = !!NAV[id], host = id === 'home' ? $('homeLive') : id === 'level' ? $('lvLive') : document.body;
+  if (cv.parentElement !== host) { host.prepend(cv); resize(); } // on the home screen and a level's page the game plays inside a tile
   $('dots').hidden = !menu; Dots.words = id === 'home' ? $('homeLogo') : menu ? document.querySelector(`#${id} .head`) : null;
   $('nav').hidden = !NAV[id]; document.body.classList.toggle('hasnav', !!NAV[id]);
-  for (const b of $('nav').querySelectorAll('[data-go]')) if (b.dataset.go === NAV[id]) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  for (const b of $('nav').querySelectorAll('[data-go]')) if (b.dataset.go === (id === 'level' && LEVELS.includes(pageLv?.l) ? 'levels' : NAV[id])) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
 }
 // Tabs in Settings and Icons: the button's data-tab is the id of the part it shows.
 function openTab(id) {
@@ -2791,9 +2856,9 @@ function win() {
   if (!usedHacks && !practice && idx >= 0) { grant('beat-' + cur.id); if (attempt === 1) grant('flawless'); }
   if (from === 'versus') return vsFinished();
   $('doneTitle').textContent = practice ? 'Practice, not counted' : usedHacks ? 'Hacks on, not counted' : attempt === 1 && !died ? 'Beaten first try' : 'Beaten';
-  const nextOpen = idx >= 0 && nextLv && levelOpen(idx + 1) && from === 'levels'; $('doneNext').hidden = !nextOpen; if (nextOpen) $('doneNext').innerHTML = `<span>Next: ${esc(nextLv.name)}</span> <kbd>Enter</kbd>`;
+  const nextOpen = idx >= 0 && nextLv && levelOpen(idx + 1) && (from === 'levels' || from === 'level'); $('doneNext').hidden = !nextOpen; if (nextOpen) $('doneNext').innerHTML = `<span>Next: ${esc(nextLv.name)}</span> <kbd>Enter</kbd>`;
   $('doneReplay').className = nextOpen || !$('doneRecord').hidden ? '' : 'primary'; $('kAgain').textContent = keyName(keys.restart); $('kAgain').hidden = !keys.restart;
-  $('doneBack').textContent = { levels: 'All levels', create: 'Back to your levels', online: 'Back to online levels', demons: 'Back to the demon list', editor: 'Back to the editor' }[from] || 'Back';
+  $('doneBack').textContent = { levels: 'All levels', level: 'Back to the level', create: 'Back to your levels', online: 'Back to online levels', demons: 'Back to the demon list', editor: 'Back to the editor' }[from] || 'Back';
   $('doneMsg').textContent = practice ? 'Practice runs don\'t count. Now beat it for real.' : usedHacks ? 'Hacks were on, so this run isn\'t saved and nothing unlocks.'
     : idx >= 0 && nextLv ? `${nextLv.name} is open.` : idx === LEVELS.length - 1 ? 'That was the last level. Every main level is cleared.' : '';
 }
@@ -3983,14 +4048,13 @@ function drawFrame(now, dt) {
   const real = p; p = ahead;
   try { draw(now / 1000, dt); } finally { real.sa = p.sa; real.rot = p.rot; real.ang = p.ang; p = real; } // the icon's turn eases frame to frame: keep it
 }
-const homeEl = $('home');
 function frame() {
   const now = performance.now();
   if (now - simT > 100) simT = now - 100;
   if (!hacks.cbf) for (const q of inputs) q[0] = now; // without click-between-frames, a press only counts from the frame after it
-  // the home demo runs only on the home screen, in the first tile, and not with reduced motion
-  const home = mode === 'menu' && !homeEl.hidden;
-  if (home && !calm && demoFails < 3) { if (!demo) demoStart(); } else demo = null;
+  // a level plays itself in the home screen's first tile and on its own page, but not with reduced motion
+  const home = mode === 'menu' && cv.parentElement !== document.body, page = home && !$('level').hidden; // (page: a level's page)
+  if (home && !calm && demoFails < (page && !LEVELS.includes(pageLv.l) ? 1 : 3)) { if (!demo) demoStart(); } else demo = null;
   while (simT + STEP * 1000 <= now) {
     simT += STEP * 1000;
     while (inputs.length && inputs[0][0] <= simT) { const q = inputs.shift(); held = q[1]; if (q[2]) freshClick = true; }
@@ -4041,11 +4105,13 @@ function inputUp(id, e) { if (!downIds.delete(id)) return; if (inGame()) setHeld
 function go(id) {
   edMusicStop(); // leaving the editor stops its music playback
   mode = 'menu'; show(id);
+  if (id === 'level') openPage(); else if (/^#level=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   if (id === 'levels') renderBoard(true);
   if (id === 'create') renderCustoms();
   if (id === 'icons') { renderIcons(); loadComm(); }
   if (id === 'settings') { listening = null; renderBinds(); $('hackNote').hidden = !unlocked; renderAccount(); $('gfxLow').checked = gfx.low; $('gfxLat').checked = gfx.lat; $('gfxAhead').checked = gfx.ahead; $('dotsOn').checked = Dots.moving; }
   if (id === 'online') { renderOnline(); loadExtras(); }
+  if (id === 'level') loadExtras();
   if (id === 'demons') { renderDemons(); loadExtras(); }
   if (id === 'versus') vsRender(); else vsLeave(); // going anywhere else leaves the match or the queue
   if (id === 'home') { demo = null; demoFails = 0; renderHome(); } // the demo starts its current level over (the level screen changed the backdrop)
@@ -4074,10 +4140,10 @@ function renderHome() {
   // two more worth playing: the top of the demon list, the newest online level, one of your own, or another main level
   const items = (NET.ready ? onlineItems() : []).sort((a, b) => b.created - a.created), top = XTR.list[0], topLv = top && demonLevel(top), more = [], own = customs.at(-1);
   const tile = (attr, l, sub) => `<button class="lv" ${attr}>${bestPic(l)}<b>${esc(l.name)}</b><small>${sub}</small></button>`;
-  if (top && topLv.id !== l.id) more.push(tile('data-go="demons"', topLv, 'Hardest on the demon list'));
-  const fresh = items.find(it => it.code !== topLv?.code); if (fresh) more.push(tile(`data-oplay="${esc(fresh.key)}"`, { id: 'o:' + fresh.key, name: fresh.name, code: fresh.code }, `New, by ${esc(playerName(fresh.author))}`));
+  if (top && topLv.id !== l.id) more.push(tile(`data-lv="${esc(top.main_id || top.level_id)}"`, topLv, 'Hardest on the demon list'));
+  const fresh = items.find(it => it.code !== topLv?.code); if (fresh) more.push(tile(`data-lv="${esc(fresh.uuid || fresh.key)}"`, lvObj(fresh), `New, by ${esc(playerName(fresh.author))}`));
   if (own) more.push(tile(`data-play="${esc(own.id)}"`, own, 'One of yours'));
-  for (let j = i - 1; j >= 0 && more.length < 2; j--) more.push(tile(`data-play="${LEVELS[j].id}"`, LEVELS[j], `Level ${j + 1}, ${LEVELS[j].diff.toLowerCase()}`));
+  for (let j = i - 1; j >= 0 && more.length < 2; j--) more.push(tile(`data-lv="${LEVELS[j].id}"`, LEVELS[j], `Level ${j + 1}, ${LEVELS[j].diff.toLowerCase()}`));
   for (let j = i + 1; j < LEVELS.length && more.length < 2; j++) more.push(`<button class="lv locked" data-go="levels">${lockPic(LEVELS[j])}<b>${LEVELS[j].name}</b><small>Beat ${LEVELS[j - 1].name} first</small></button>`);
   const html = more.slice(0, 2).join(''); // (only touched when something changed: this runs on every bit of news from the server)
   if (html !== homeHtml) { homeHtml = html; while ($('homePlay').nextSibling) $('homePlay').nextSibling.remove(); $('homePlay').insertAdjacentHTML('afterend', html); paintPics($('homeTiles')); }
@@ -4105,7 +4171,7 @@ function renderBoard(fresh) {
     const best = bests[l.id] || 0, open = levelOpen(i) || editMain; // editing reaches locked levels too
     if (!open) return `<button class="lv locked" data-idx="${i}" disabled>${lockPic(l)}<b>${l.name}</b><small>Beat ${LEVELS[i - 1].name} first</small></button>`;
     const wd = worldFor(l.code), coins = wd.coins.length ? `, coins ${(savedCoins[l.id] || []).length}/${wd.coins.length}` : '';
-    return `<button class="lv" data-play="${l.id}" data-idx="${i}">${bestPic(l)}<b>${l.name}</b>
+    return `<button class="lv" ${editMain ? 'data-play' : 'data-lv'}="${l.id}" data-idx="${i}">${bestPic(l)}<b>${l.name}</b>
       <small>${levelFacts(l, wd)}${overrides[l.id] !== undefined ? ', edited' : pbests[l.id] && best < 100 ? `, practice ${pbests[l.id]}%` : coins}</small></button>`;
   }).join('');
   previewLevel(lvIndex);
@@ -4715,8 +4781,10 @@ document.addEventListener('click', e => {
   else if (d.bind !== undefined) { listening = d.bind; renderBinds(); }
   else if (d.up) uploadLevel(d.up);
   else if (d.sort) { onSort = d.sort; renderOnline(); }
-  else if (d.oget) { const it = findOnline(d.oget); if (it) { const id = missingSong({ id: 'o', code: it.code }); if (id) songGate({ id: 'o:' + it.key, name: it.name, code: it.code, hue: 200 }, 'online', id); } }
-  else if (d.oplay) { const it = findOnline(d.oplay); if (it) play({ id: 'o:' + it.key, name: it.name, code: it.code, hue: 200 }, 'online'); }
+  else if (d.oget) { const it = findOnline(d.oget); if (it) { const id = missingSong({ id: 'o', code: it.code }); if (id) songGate(lvObj(it), $('level').hidden ? 'online' : 'level', id); } }
+  else if (d.oplay) { const it = findOnline(d.oplay); if (it) play(lvObj(it), 'online'); }
+  else if (d.lv) openLevel(d.lv);
+  else if (d.by) { onSort = 'new'; $('onSearch').value = d.by; go('online'); }
   else if (d.olike) toggleLike(d.olike);
   else if (d.orate) openRate(findOnline(d.orate));
   else if (d.dadd) addDemon(findOnline(d.dadd));
@@ -5089,7 +5157,7 @@ function supaDb(sb, uid) {
   const lkey = l => l.author + ':' + (l.local_id || l.id); // same key shape as the claude.ai version: author:levelId
   const shape = {
     players: () => Object.fromEntries(raw.profiles.map(p => [p.id, { name: p.username, icon: p.icon }])),
-    uploads: () => { const o = {}; for (const l of raw.levels) (o[l.author] ??= { levels: [] }).levels.push({ id: l.local_id || l.id, uuid: l.id, name: l.name, code: l.code, created: Date.parse(l.created_at) }); return o; },
+    uploads: () => { const o = {}; for (const l of raw.levels) (o[l.author] ??= { levels: [] }).levels.push({ id: l.local_id || l.id, uuid: l.id, name: l.name, code: l.code, about: l.about || '', created: Date.parse(l.created_at), updated: Date.parse(l.updated_at) }); return o; },
     likes: () => { const keys = new Map(raw.levels.map(l => [l.id, lkey(l)])), o = {}; for (const k of raw.likes) if (keys.has(k.level_id)) (o[k.user_id] ??= { ids: [] }).ids.push(keys.get(k.level_id)); return o; },
   };
   let pending = null;
@@ -5097,12 +5165,12 @@ function supaDb(sb, uid) {
   const refresh = () => pending ??= (async () => {
     try {
       const [p, l, k] = await Promise.all([sb.from('profiles').select('id,username,icon'),
-        sb.from('levels').select('id,local_id,author,name,code,created_at').order('created_at', { ascending: false }), sb.from('likes').select('user_id,level_id')]);
+        sb.from('levels').select('*').order('created_at', { ascending: false }), sb.from('likes').select('user_id,level_id')]);
       raw.profiles = ok(p); raw.levels = ok(l); raw.likes = ok(k);
       for (const s of subs) s.next({ docs: Object.entries(shape[s.col]()).map(([id, v]) => ({ id, data: () => v })) });
     } catch (e) { for (const s of subs) s.fail?.(e); }
   })().finally(() => { pending = null; });
-  setInterval(() => { if (!document.hidden && !$('online').hidden) refresh(); }, 30000); // the browser stays fresh while it's open
+  setInterval(() => { if (!document.hidden && !($('online').hidden && $('level').hidden)) refresh(); }, 30000); // the browser stays fresh while it's open
   const writers = {
     async players(id, body) { ok(await sb.from('profiles').upsert({ id, username: NET.defaultName, icon: body.icon })); },
     async uploads(author, body) { // the claude.ai version writes a player's whole level list; here that becomes row inserts, updates and deletes
@@ -5130,7 +5198,8 @@ function supaDb(sb, uid) {
         async get() { const r = ok(await sb.from('saves').select('data').eq('user_id', uid).maybeSingle()); return { exists: !!r, data: () => { try { return JSON.parse(r.data); } catch (e) { return {}; } } }; },
         async set(body) { ok(await sb.from('saves').upsert({ user_id: uid, data: JSON.stringify(body), updated_at: new Date().toISOString() })); },
       };
-      return { async set(body) { try { await writers[col](id, body); } finally { refresh(); } } };
+      if (col === 'about') return { async set(text) { try { ok(await sb.from('levels').update({ about: text }).eq('id', id)); } finally { refresh(); } } };
+      return { async set(body) { try { await writers[col](id, body); } finally { await pending; await refresh(); } } };
     },
   };
 }
@@ -5207,7 +5276,7 @@ function onlineItems() {
   for (const [author, doc] of Object.entries(NET.uploads)) for (const l of Array.isArray(doc?.levels) ? doc.levels : []) {
     if (!l || typeof l.id !== 'string' || typeof l.code !== 'string' || l.code.length > 60000) continue;
     const key = author + ':' + l.id;
-    items.push({ key, author, id: l.id, uuid: NET.supa ? l.uuid : null, name: String(l.name || 'Untitled level').slice(0, 40), code: l.code, created: +l.created || 0, likes: counts.get(key) || 0 });
+    items.push({ key, author, id: l.id, uuid: NET.supa ? l.uuid : null, name: String(l.name || 'Untitled level').slice(0, 40), code: l.code, about: String(l.about || '').slice(0, 200), created: +l.created || 0, updated: +l.updated || 0, likes: counts.get(key) || 0 });
   }
   return items;
 }
@@ -5225,7 +5294,8 @@ function renderOnline() {
   $('onCount').textContent = `${plural(items.length, 'level')} made by players`;
   if (q) items = items.filter(it => it.name.toLowerCase().includes(q) || playerName(it.author).toLowerCase().includes(q));
   if (onSort === 'mine') items = items.filter(it => it.author === NET.uid);
-  const by = { liked: it => it.likes, rated: it => rateScore(it.uuid), hard: it => rateOf(it.uuid)?.hard || 0 }[onSort];
+  const feats = items.filter(it => XTR.official.get(it.uuid)?.featured).length; document.querySelector('[data-sort=feat]').hidden = !feats; if (onSort === 'feat') items = items.filter(it => XTR.official.get(it.uuid)?.featured);
+  const by = { liked: it => it.likes, rated: it => rateScore(it.uuid), hard: it => diffOf(it.uuid)?.d || 0 }[onSort];
   items.sort((a, b) => (by ? by(b) - by(a) : 0) || b.created - a.created);
   document.querySelectorAll('[data-sort=rated], [data-sort=hard]').forEach(b => { b.hidden = !XTR.ready; }); document.querySelector('.demonbar').hidden = !XTR.ready;
   $('onMsg').innerHTML = (NET.slow && !NET.loaded.uploads ? 'Online levels can\'t be reached yet. ' : '')
@@ -5239,8 +5309,8 @@ function renderOnline() {
       facts += sg?.k === 1 ? `<span><a href="${ngPage(sg.n)}" target="_blank" rel="noopener">Newgrounds song</a> ${SONGS.has(sg.n) ? '(loaded)' : `<button class="ghost mini" data-oget="${esc(it.key)}">Get song</button>`}</span>` : sg?.k === 2 ? `<span><a href="${esc(sg.url)}" target="_blank" rel="noopener">SoundCloud song</a></span>` : '';
     } catch (e) { facts = '<span>Unreadable level</span>'; }
     const own = it.author === NET.uid, key = esc(it.key), liked = mine.has(it.key);
-    return `<div class="row">${bestPic({ id: 'o:' + it.key, code: it.code })}<div><div class="name">${esc(it.name)}</div><div class="facts"><span>by <b>${esc(playerName(it.author))}</b>${own ? ' (you)' : ''}</span>${facts}<span>♥ ${it.likes}</span>${rateFacts(it.uuid)}</div></div>
-      <div class="acts"><button class="primary" data-oplay="${key}">Play</button>${NET.write && !own ? `<button class="ghost" data-olike="${key}" aria-pressed="${liked}">${liked ? '♥ Liked' : '♡ Like'}</button>${XTR.ready && it.uuid ? `<button class="ghost" data-orate="${key}">${XTR.mine.has(it.uuid) ? '★ Rated' : '☆ Rate'}</button>` : ''}` : ''}${NET.owner && XTR.ready && it.uuid && !XTR.list.some(e => e.level_id === it.uuid) ? `<button class="ghost" data-dadd="${key}">Add to demon list</button>` : ''}<button class="ghost" data-ocopy="${key}" title="Copy it to your levels, to change it">Copy</button>${NET.write && (own || NET.owner) ? `<button class="danger" data-odel="${key}">${own ? 'Unpublish' : 'Remove'}</button>` : ''}</div></div>`;
+    return `<div class="row">${bestPic(lvObj(it))}<div><div class="name"><button data-lv="${esc(it.uuid || it.key)}">${esc(it.name)}</button></div><div class="facts"><span>by <b>${esc(playerName(it.author))}</b>${own ? ' (you)' : ''}</span>${rateFacts(it.uuid)}${facts}<span>♥ ${it.likes}</span></div></div>
+      <div class="acts"><button class="primary" data-oplay="${key}">Play</button>${NET.write && !own ? `<button data-olike="${key}" aria-pressed="${liked}">${liked ? '♥ Liked' : '♡ Like'}</button>` : ''}</div></div>`;
   }).join('') || `<div class="empty"><h3>${onSort === 'mine' ? 'You haven\'t uploaded any levels yet' : q ? 'No levels match that search' : 'No levels online yet'}</h3>${q ? '' : '<p>Build one, then press Upload next to it.</p><button data-go="create">Your levels</button>'}</div>`;
 }
 function renderAccount() {
@@ -5268,9 +5338,10 @@ function renderAccount() {
   $('acctSaveNow').hidden = NET.locked || !NET.write || !NET.sync;
 }
 function renderNetAll() {
-  renderAccount(); renderOnline(); renderHome(); renderDemons();
+  renderAccount(); renderOnline(); renderHome(); renderDemons(); renderLevel();
   if (!$('create').hidden) renderCustoms();
 }
+const lvObj = it => ({ id: 'o:' + it.key, name: it.name, code: it.code, hue: 200 }); // an online level, ready to play
 const findOnline = key => onlineItems().find(it => it.key === key);
 async function uploadLevel(id) {
   const l = customs.find(c => c.id === id); if (!l || !NET.ready || !NET.write) return;
@@ -5284,6 +5355,92 @@ async function uploadLevel(id) {
   if (JSON.stringify({ levels }).length > 250000) return toast('Your online space is full. Unpublish a level first.');
   try { await NET.db.doc('uploads/' + NET.uid).set({ levels, updated: Date.now() }); toast(`${old ? 'Updated' : 'Uploaded'} "${l.name}"`); } catch (e) { netWriteFailed(e); }
 }
+// ---------- a level's own page ----------
+// pageLv: { l: the level to play, it: its online entry (or null for one of the game's own), id: what the link says, back: where Back goes }
+let pageLv = null;
+function findPage(id) {
+  const m = LEVELS.find(l => l.id === id); if (m) return { l: m, it: null, id };
+  const it = onlineItems().find(it => it.uuid === id || it.key === id); return it ? { l: lvObj(it), it, id } : null;
+}
+function openLevel(id, push = true) {
+  const q = findPage(id); if (!q) { toast('That level isn\'t online any more.'); return false; }
+  const at = document.querySelector('.screen:not([hidden])')?.id; q.back = at === 'level' ? pageLv.back : [push && 'home', 'levels', 'online', 'demons'].includes(at) ? at : q.it ? 'online' : 'levels';
+  pageLv = q; const url = '#level=' + encodeURIComponent(id); if (push && location.hash !== url) history.pushState({ lv: id }, '', url);
+  go('level'); $('level').scrollTop = 0; ($('lvGo') || $('lvTitle')).focus({ preventScroll: true }); return true;
+}
+function openPage() { // every time the page comes up, also after playing
+  if (!findPage(pageLv.id)) return setTimeout(() => go(pageLv.back));
+  const url = '#level=' + encodeURIComponent(pageLv.id); if (location.hash !== url) history.replaceState({ lv: pageLv.id }, '', url);
+  demo = null; demoFails = 0; camX = -W / S * 0.3; world = worldFor(pageLv.l.code); hue = baseHue = pageLv.l.hue ?? 200; renderLevel();
+}
+// The browser's Back and Forward, and links straight to a level
+const linkLevel = () => /^#level=/.test(location.hash) ? decodeURIComponent(location.hash.slice(7)) : '';
+addEventListener('popstate', () => {
+  const id = linkLevel(), on = !$('level').hidden || (inGame() || mode === 'pause' || mode === 'win') && from === 'level'; if (!id && !on) return;
+  if (mode === 'edit' || from === 'versus' && mode !== 'menu') return;
+  const back = pageLv?.back || 'levels'; if (mode !== 'menu') { from = 'level'; $('hud').hidden = true; songStop(); held = false; inputs.length = 0; mode = 'menu'; }
+  if (!id || !openLevel(id, false)) go(back);
+});
+let linkWait = linkLevel(); // an online level can only open once the list is here
+function levelFromLink() { if (!linkWait) return; if (findPage(linkWait) || NET.loaded.uploads || NET.reason) { const id = linkWait; linkWait = ''; if (mode === 'menu' && !openLevel(id, false)) go('online'); } }
+const lvModes = wd => { const has = (k, v) => wd.portals.some(o => o.k === k && o.v === v), top = Math.max(1, ...wd.portals.filter(o => o.k === 'S').map(o => o.v)); // what's in it, from its portals
+  return ['wave', has('g', 1) && 'cube', has('g', 2) && 'ship', has('g', 3) && 'ball', has('g', 4) && 'UFO', has('m', 1) && 'mini', has('w', 1) && 'dual', has('v', 1) && 'upside down', top > 1 && SPD_LABELS[top] + ' speed'].filter(Boolean).join(', '); };
+function renderLevel() {
+  levelFromLink(); if ($('level').hidden || !pageLv) return;
+  const q = findPage(pageLv.id); if (!q) return go(pageLv.back); // taken down while you looked
+  if (q.l.code !== pageLv.l.code) { pageLv.l = q.l; demo = null; demoFails = 0; } pageLv.it = q.it;
+  const { l, it } = pageLv, idx = LEVELS.indexOf(l), id = it?.uuid, key = it && esc(it.key), own = it && it.author === NET.uid, open = !!it || levelOpen(idx), wd = worldFor(l.code), best = bests[l.id] || 0;
+  const entry = XTR.list.find(e => it ? e.level_id === id : e.main_id === l.id), place = entry ? XTR.list.indexOf(entry) + 1 : 0, song = wd.song, day = t => new Date(t).toLocaleDateString('en', { day: 'numeric', month: 'long', year: 'numeric' });
+  $('lvBack').textContent = { home: 'Home', online: 'All online levels', demons: 'The demon list', levels: 'All levels' }[pageLv.back];
+  $('lvTitle').textContent = l.name; $('lvPlayArt').disabled = !open;
+  $('lvBy').innerHTML = it ? `by <button data-by="${esc(playerName(it.author))}" title="Their levels">${esc(playerName(it.author))}</button>${own ? ' (you)' : ''}` : `Level ${idx + 1} of ${LEVELS.length}`;
+  $('lvBadges').innerHTML = (it ? diffBadge(diffOf(id)) + featBadge(id) : `<span class="badge full">${l.diff}</span>`) + (place ? `<span class="badge">#${place} on the demon list</span>` : '') + (best === 100 ? '<span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Beaten</span>' : '');
+  $('lvAbout').textContent = it?.about || (open ? '' : `Beat ${LEVELS[idx - 1].name} to open this level.`);
+  // (the main buttons are only rebuilt when they change, so one you're about to press stays put)
+  const liked = it && (NET.likes[NET.uid]?.ids || []).includes(it.key), set = (el, html) => { if (el.dataset.was !== html) { const f = el.contains(document.activeElement) ? document.activeElement.id : ''; el.dataset.was = html; el.innerHTML = html; if (f) $(f)?.focus({ preventScroll: true }); } };
+  set($('lvActs'), `<button class="primary" id="lvGo" ${open ? '' : 'disabled'}>Play</button><button id="lvPrac" ${open ? '' : 'disabled'}>Practice</button>${it ? own || !NET.write ? `<span class="label">♥ ${it.likes}</span>` : `<button id="lvLike" data-olike="${key}" aria-pressed="${liked}">${liked ? '♥' : '♡'} ${it.likes}</button>` : ''}`);
+  set($('lvMore'), `<button class="mini" id="lvLink">Copy link</button>${it ? `<button class="mini" id="lvCopy" data-ocopy="${key}" title="Copy it to your levels, to change it">Copy to my levels</button>` : ''}${own && XTR.full && NET.write ? `<button class="mini" id="lvAboutEdit">${it.about ? 'Edit description' : 'Add a description'}</button>` : ''}${it && NET.write && (own || NET.owner) ? `<button class="mini danger" id="lvDel" data-odel="${key}">${own ? 'Unpublish' : 'Remove'}</button>` : ''}`);
+  // ratings
+  const v = id && rateOf(id), mine = id && XTR.mine.get(id); $('lvRates').hidden = !id || !XTR.ready;
+  if (id && XTR.ready) {
+    const bars = (votes, names) => { const max = Math.max(...votes); return votes.map((n, i) => `<b class="${n && n === max ? 'top' : ''}">${names[i]}</b><i style="--w:${max ? n / v.n * 100 : 0}%"></i><span>${n}</span>`).join(''); };
+    const say = own ? 'It\'s your level, so others rate it.' : !NET.write ? '' : mine ? `You gave it ${plural(mine.stars, 'star')} and ${HARD[mine.difficulty - 1]}.` : playedIt(l.id) ? 'What do you think of it?' : 'Play it first, then you can rate it.';
+    $('lvRates').innerHTML = '<h3>Ratings</h3>' + (v ? `<div class="score"><div><div class="big">${v.stars.toFixed(1)}</div><div class="stars" style="--p:${v.stars * 20}%" aria-hidden="true">★★★★★</div><span class="label">${plural(v.n, 'rating')}</span></div><div class="votes">${bars([...v.by].reverse(), ['5 stars', '4 stars', '3 stars', '2 stars', '1 star'])}</div></div>
+      <h4>How hard players say it is</h4><div class="votes">${bars(v.hv, HARD)}</div>${v.beat ? `<p class="label">${v.beat === v.n ? v.n === 1 ? 'This player has' : 'All of them have' : v.beat + ' of them ' + (v.beat === 1 ? 'has' : 'have')} beaten it, and that counts three times.</p>` : ''}` : '<p class="note">Nobody has rated it yet.</p>')
+      + `<div class="lvmine">${say ? `<p class="note">${say}</p>` : ''}${!NET.write ? '<p class="note">You need an account to rate levels.</p><button data-acct>Sign in</button>' : !own && playedIt(l.id) ? `<button ${mine ? '' : 'class="primary"'} data-orate="${key}">${mine ? 'Change' : 'Rate this level'}</button>` : ''}</div>`;
+  }
+  const off = XTR.official.get(id); $('lvMods').hidden = !(id && NET.owner && XTR.ready);
+  if (id && NET.owner && !$('lvMods').contains(document.activeElement)) $('lvMods').innerHTML = `<h3>For moderators</h3>${XTR.full ? `<div class="btnrow"><select class="field" id="offHard" aria-label="Official difficulty"><option value="0">No official rating</option>${HARD.map((h, i) => `<option value="${i + 1}"${off?.difficulty === i + 1 ? ' selected' : ''}>${h}</option>`).join('')}</select>
+    <label class="hrow"><input type="checkbox" class="sr" id="offFeat"${off?.featured ? ' checked' : ''}><span class="hchk"></span>Featured</label><button id="offSave">Save</button></div><p class="note">This replaces the players' difficulty everywhere. It goes away if the creator changes the level.</p>` : '<p class="note">Official ratings need supabase/level-pages.sql in the database.</p>'}${entry ? '' : `<div class="btnrow"><button data-dadd="${key}">Add to demon list</button></div>`}`;
+  $('lvRecs').hidden = !entry; if (entry) $('lvRecs').innerHTML = `<h3>On the demon list as #${place}</h3><p class="note">Worth ${demonPoints(place - 1)} points. Beat it without hacks or practice mode and you can put your run here.</p><ul class="dlrecs">${recRows(XTR.recs.filter(r => r.entry_id === entry.id)) || '<li><span>Nobody yet. Be the first!</span></li>'}</ul>`;
+  $('lvGrid').classList.toggle('solo', $('lvRates').hidden && $('lvMods').hidden && $('lvRecs').hidden);
+  // you
+  const e = deaths[l.id]?.r || {}, d = Array.from({ length: 100 }, (_, i) => e[0]?.d[i] || 0), died = d.reduce((a, n) => a + n, 0), max = Math.max(...d), won = Object.entries(e).reduce((a, [k, r]) => a + (k === '0' ? r.w : 0), 0);
+  $('lvYou').innerHTML = '<h3>You</h3>' + (playedIt(l.id) ? `<dl class="dtnums"><div><dt>Best</dt><dd>${best}%</dd></div><div><dt>Practice</dt><dd>${pbests[l.id] || 0}%</dd></div><div><dt>Deaths</dt><dd>${died}</dd></div><div><dt>Finished</dt><dd>${won}</dd></div></dl>${died ? `<div id="lvDeathsChart"><div class="dtchart" role="img" aria-label="Where you died, from the start to the end">${d.map(n => `<span${n && n === max ? ' class="top"' : ''}>${n ? `<i style="height:${n / max * 100}%"></i>` : ''}</span>`).join('')}</div></div><div class="lvmine" style="border-top:0;padding-top:0"><p class="note">You die most at ${d.indexOf(max)}%.</p><button data-deaths="${esc(l.id)}">Death tracker</button></div>` : ''}` : '<p class="note">You haven\'t played this one yet.</p>');
+  const facts = [['Length', `${Math.round(duration(wd))} seconds`], ['Objects', levelObjects(l.code).length], ['Modes', lvModes(wd)], wd.coins.length && ['Coins', `${(savedCoins[l.id] || []).length} of ${wd.coins.length} found`],
+    it && ['Song', song?.k === 1 ? `<a href="${ngPage(song.n)}" target="_blank" rel="noopener">Newgrounds #${song.n}</a>${SONGS.has(song.n) ? '' : ` <button class="mini" data-oget="${key}">Get song</button>`}` : song?.k === 2 ? `<a href="${esc(song.url)}" target="_blank" rel="noopener">SoundCloud</a>` : 'Built in'], it?.created && ['Uploaded', day(it.created)], it?.updated - it?.created > 864e5 && ['Changed', day(it.updated)]].filter(Boolean);
+  $('lvFacts').innerHTML = facts.map(([t, x]) => `<dt>${t}</dt><dd>${x}</dd>`).join('');
+  const others = it ? onlineItems().filter(o => o.author === it.author && o.key !== it.key).sort((a, b) => b.created - a.created).slice(0, 4) : []; $('lvOthers').hidden = !others.length;
+  $('lvOthersT').textContent = it ? `More by ${playerName(it.author)}` : ''; set($('lvOthersList'), others.map(o => `<button class="lv" data-lv="${esc(o.uuid || o.key)}">${bestPic(lvObj(o))}<b>${esc(o.name)}</b><small>♥ ${o.likes}</small></button>`).join('')); paintPics($('lvOthersList'));
+}
+const playPage = () => { if (!$('lvPlayArt').disabled) play(pageLv.l, 'level'); };
+$('lvPlayArt').onclick = playPage;
+$('lvBack').onclick = () => { if (history.state?.lv) history.back(); else go(pageLv.back); };
+$('level').addEventListener('click', async e => {
+  const b = e.target.closest('button')?.id;
+  if (b === 'lvGo') playPage();
+  else if (b === 'lvPrac') { playPage(); if (mode === 'play') $('pPractice').click(); }
+  else if (b === 'lvLink') { const url = location.origin + location.pathname + '#level=' + encodeURIComponent(pageLv.it?.uuid || pageLv.id); try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch (err) { prompt('Copy this link:', url); } }
+  else if (b === 'lvAboutEdit') { $('aboutText').value = pageLv.it.about; aboutLeft(); $('aboutDlg').showModal(); }
+  else if (b === 'offSave') {
+    const t = NET.sb.from('level_rates'), hard = +$('offHard').value, id = pageLv.it.uuid; $('offSave').disabled = true;
+    const q = hard ? await t.upsert({ level_id: id, difficulty: hard, featured: $('offFeat').checked, rated_by: NET.uid, rated_at: new Date().toISOString() }) : await t.delete().eq('level_id', id);
+    toast(q.error ? 'That didn\'t save: ' + q.error.message : hard ? 'Official rating saved' : 'Official rating removed'); document.activeElement?.blur(); await XTR.busy; await loadExtras();
+  }
+});
+const aboutLeft = () => { $('aboutLeft').textContent = `${200 - $('aboutText').value.length} characters left`; };
+$('aboutText').oninput = aboutLeft; $('aboutDlg').addEventListener('keydown', e => e.stopPropagation()); $('aboutCancel').onclick = () => $('aboutDlg').close();
+$('aboutSave').onclick = async () => { try { await NET.db.doc('about/' + pageLv.it.uuid).set($('aboutText').value.trim()); $('aboutDlg').close(); toast('Description saved'); } catch (e) { netWriteFailed(e); } };
 async function toggleLike(key) {
   const ids = Array.isArray(NET.likes[NET.uid]?.ids) ? NET.likes[NET.uid].ids.filter(k => typeof k === 'string') : [], i = ids.indexOf(key);
   if (i >= 0) ids.splice(i, 1); else ids.push(key);
@@ -5324,33 +5481,45 @@ $('acctDecrypt').onclick = async () => {
 
 // ---------- ratings and the demon list (Supabase version only; tables in supabase/ratings-demons.sql) ----------
 const HARD = ['Easy', 'Normal', 'Hard', 'Harder', 'Insane', 'Extreme', 'Demon'];
-const XTR = { ready: false, tried: false, byLevel: new Map(), mine: new Map(), list: [], recs: [], busy: null }; // byLevel: level -> { n, stars, hard } (averages)
+const XTR = { ready: false, tried: false, byLevel: new Map(), mine: new Map(), list: [], recs: [], busy: null, // byLevel: level -> { n, stars, hard, by: votes per star, hv: votes per difficulty, w: the same, weighted }
+  official: new Map(), full: false }; // official: the moderators' rating; full: the database has supabase/level-pages.sql too
 let dlOpen = '', rating = null;
 // shortcut: like the level browser, this reads whole tables (the API caps each at 1000 rows); page them if the game outgrows that.
 const loadExtras = () => XTR.busy ??= (async () => {
   if (!NET.sb) return;
   try {
-    const got = await Promise.all([NET.sb.from('ratings').select('user_id,level_id,stars,difficulty'),
-      NET.sb.from('demon_list').select('id,position,main_id,level_id,name,code,author').order('position'), NET.sb.from('records').select('id,entry_id,user_id,run,created_at').order('created_at')]);
+    const got = await Promise.all([NET.sb.from('ratings').select('*'),
+      NET.sb.from('demon_list').select('id,position,main_id,level_id,name,code,author').order('position'), NET.sb.from('records').select('id,entry_id,user_id,run,created_at').order('created_at'), NET.sb.from('level_rates').select('level_id,difficulty,featured')]);
+    const rates = got.pop(); XTR.full = !rates.error; XTR.official = new Map((rates.data || []).map(q => [q.level_id, q]));
     const err = got.find(q => q.error); if (err) throw err.error;
     const [rs, ls, cs] = got.map(q => q.data);
     XTR.byLevel = new Map(); XTR.mine = new Map();
     for (const q of rs) {
-      const e = XTR.byLevel.get(q.level_id) || { n: 0, s: 0, h: 0 }; e.n++; e.s += q.stars; e.h += q.difficulty; XTR.byLevel.set(q.level_id, e);
+      const e = XTR.byLevel.get(q.level_id) || { n: 0, s: 0, by: [0, 0, 0, 0, 0], hv: Array(7).fill(0), w: Array(7).fill(0), beat: 0 }; e.n++; e.s += q.stars; e.by[q.stars - 1]++; e.hv[q.difficulty - 1]++; e.w[q.difficulty - 1] += q.progress === 100 ? 3 : 1; if (q.progress === 100) e.beat++; XTR.byLevel.set(q.level_id, e);
       if (q.user_id === NET.uid) XTR.mine.set(q.level_id, q);
     }
-    for (const e of XTR.byLevel.values()) { e.stars = e.s / e.n; e.hard = e.h / e.n; }
+    for (const e of XTR.byLevel.values()) { e.stars = e.s / e.n; e.hard = midVote(e.w); }
     XTR.list = ls.filter(e => e.main_id ? LEVELS.some(l => l.id === e.main_id) : e.code); XTR.recs = cs; XTR.ready = true;
   } catch (e) { /* offline, or the tables aren't there yet: the game goes on without them */ }
-  XTR.tried = true; renderOnline(); renderDemons();
+  XTR.tried = true; renderOnline(); renderDemons(); renderLevel();
 })().finally(() => { XTR.busy = null; });
+// The difficulty players agree on is the middle vote, not the average: one Easy among Demons doesn't turn it into Insane. A vote
+// from someone who beat the level counts three times.
+function midVote(w) { const half = w.reduce((a, n) => a + n, 0) / 2; let sum = 0; for (let i = 0; i < w.length; i++) { sum += w[i]; if (sum >= half) return i + 1; } return 0; }
 const rateOf = id => id ? XTR.byLevel.get(id) : null;
 const rateScore = id => { const q = rateOf(id); return q ? (q.s + 6) / (q.n + 2) : 0; }; // as if two people had also given it 3 stars, so one 5-star vote doesn't top the list
-const rateFacts = id => { const q = rateOf(id); return q ? `<span>★ ${q.stars.toFixed(1)} (${q.n})</span><span>${HARD[Math.round(q.hard) - 1]}</span>` : ''; };
+// A level's difficulty: what the moderators say, or else what players say
+const diffOf = id => { const o = XTR.official.get(id), q = rateOf(id); return o ? { d: o.difficulty, official: true } : q ? { d: q.hard, official: false } : null; };
+const diffBadge = q => q ? `<span class="badge${q.official ? ' full' : ''}" title="${q.official ? 'Rated by the moderators' : 'What players say'}">${q.official ? '<svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>' : ''}${HARD[q.d - 1]}</span>` : '';
+const featBadge = id => XTR.official.get(id)?.featured ? '<span class="badge full">Featured</span>' : '';
+const rateFacts = id => { const q = rateOf(id); return featBadge(id) + diffBadge(diffOf(id)) + (q ? `<span>★ ${q.stars.toFixed(1)} (${q.n})</span>` : ''); };
+const playedIt = id => bests[id] > 0 || pbests[id] > 0 || !!deaths[id]; // you rate what you've played
+const STAR_WORDS = ['', 'Not for me', 'Could be better', 'Good', 'Great', 'One of the best'];
 function openRate(it) {
-  if (!it?.uuid || !NET.write || !XTR.ready) return;
-  const old = XTR.mine.get(it.uuid); rating = { id: it.uuid, hard: old?.difficulty || 0, stars: old?.stars || 0 };
-  $('rateName').textContent = it.name; $('rateMsg').textContent = ''; $('rateDel').hidden = !old; drawRate(); $('rateDlg').showModal();
+  if (!it?.uuid || !NET.write || !XTR.ready || !playedIt('o:' + it.key)) return;
+  const old = XTR.mine.get(it.uuid); rating = { id: it.uuid, hard: old?.difficulty || 0, stars: old?.stars || 0, best: bests['o:' + it.key] || 0 };
+  $('rateNote').textContent = !XTR.full ? '' : rating.best === 100 ? 'You beat it, so your vote on this counts three times.' : 'Beat it and your vote on this counts three times.';
+  $('rateName').textContent = it.name; $('rateMsg').textContent = ''; $('rateDel').hidden = !old; drawRate(); $('rateDlg').showModal(); $('rateHard').children[Math.max(0, rating.hard - 1)].focus();
 }
 function drawRate() {
   if (!$('rateHard').childElementCount) {
@@ -5359,13 +5528,14 @@ function drawRate() {
   }
   for (const b of $('rateHard').children) b.setAttribute('aria-pressed', String(+b.dataset.hard === rating.hard));
   for (const b of $('rateStars').children) { b.classList.toggle('on', +b.dataset.star <= rating.stars); b.setAttribute('aria-pressed', String(+b.dataset.star === rating.stars)); }
+  $('rateWord').textContent = STAR_WORDS[rating.stars];
 }
 $('rateDlg').addEventListener('keydown', e => e.stopPropagation());
 $('rateDlg').addEventListener('click', e => { const d = e.target.closest('button')?.dataset; if (d?.hard || d?.star) $('rateMsg').textContent = ''; if (d?.hard) { rating.hard = +d.hard; drawRate(); } else if (d?.star) { rating.stars = +d.star; drawRate(); } });
 $('rateCancel').onclick = () => $('rateDlg').close();
 async function sendRate(del) {
   const t = NET.sb.from('ratings');
-  const q = del ? await t.delete().eq('user_id', NET.uid).eq('level_id', rating.id) : await t.upsert({ user_id: NET.uid, level_id: rating.id, stars: rating.stars, difficulty: rating.hard });
+  const q = del ? await t.delete().eq('user_id', NET.uid).eq('level_id', rating.id) : await t.upsert({ user_id: NET.uid, level_id: rating.id, stars: rating.stars, difficulty: rating.hard, ...(XTR.full && { progress: rating.best }) });
   if (q.error) { $('rateMsg').textContent = 'That didn\'t save. Check your connection and try again.'; return; }
   $('rateDlg').close(); toast(del ? 'Rating removed' : 'Rating saved'); loadExtras();
 }
@@ -5403,6 +5573,11 @@ function demonLevel(e) { // the level to play: exactly the listed version, shari
   return { id: it && it.code === e.code ? 'o:' + it.key : 'd:' + e.id, name: e.name, code: e.code, hue: 200 };
 }
 const demonFor = l => XTR.list.find(e => e.main_id ? e.main_id === l.id && l.code === demonCode(e) : /^[od]:/.test(l.id) && l.code === e.code);
+const recRows = recs => (NET.owner ? recs : recs.filter(recordOk)).map(q => {
+  const fine = recordOk(q);
+  return `<li class="${fine ? '' : 'bad'}"><span>${esc(playerName(q.user_id))}${q.user_id === NET.uid ? ' (you)' : ''}${fine ? '' : ': this run doesn\'t reach the end'}</span><span>${new Date(q.created_at).toLocaleDateString()}</span>`
+    + `${fine ? `<button class="ghost mini" data-dwatch="${esc(q.id)}">Watch</button>` : ''}${NET.owner || q.user_id === NET.uid ? `<button class="danger mini" data-drdel="${esc(q.id)}">Remove</button>` : ''}</li>`;
+}).join('');
 function renderDemons() {
   renderHome();
   if ($('demons').hidden) return;
@@ -5417,30 +5592,26 @@ function renderDemons() {
   $('dlList').innerHTML = XTR.list.map((e, i) => {
     const main = e.main_id && LEVELS.find(l => l.id === e.main_id), recs = XTR.recs.filter(q => q.entry_id === e.id), good = recs.filter(recordOk);
     for (const q of good) score.set(q.user_id, (score.get(q.user_id) || 0) + demonPoints(i));
-    const open = dlOpen === e.id, id = esc(e.id), rows = (NET.owner ? recs : good).map(q => {
-      const fine = recordOk(q);
-      return `<li class="${fine ? '' : 'bad'}"><span>${esc(playerName(q.user_id))}${q.user_id === NET.uid ? ' (you)' : ''}${fine ? '' : ': this run doesn\'t reach the end'}</span><span>${new Date(q.created_at).toLocaleDateString()}</span>`
-        + `${fine ? `<button class="ghost mini" data-dwatch="${esc(q.id)}">Watch</button>` : ''}${NET.owner || q.user_id === NET.uid ? `<button class="danger mini" data-drdel="${esc(q.id)}">Remove</button>` : ''}</li>`;
-    }).join('');
-    return `<div class="row dl"><span class="no">${i + 1}</span>${bestPic(demonLevel(e))}<div><div class="name">${esc(main ? main.name : e.name)}</div><div class="facts"><span>${main ? 'Main level' : `by <b>${esc(playerName(e.author))}</b>`}</span><span>${demonPoints(i)} points</span></div></div>
+    const open = dlOpen === e.id, id = esc(e.id), rows = recRows(recs);
+    return `<div class="row dl"><span class="no">${i + 1}</span>${bestPic(demonLevel(e))}<div><div class="name"><button data-lv="${esc(e.main_id || e.level_id)}">${esc(main ? main.name : e.name)}</button></div><div class="facts"><span>${main ? 'Main level' : `by <b>${esc(playerName(e.author))}</b>`}</span><span>${demonPoints(i)} points</span></div></div>
       <div class="acts"><button class="primary" data-dplay="${id}">Play</button><button class="ghost" data-drecs="${id}" aria-expanded="${open}">${good.length ? `Beaten by ${good.length}` : 'Not beaten yet'}</button>${NET.owner
         ? `<button class="ghost" data-dmove="${id}" data-dir="-1" aria-label="Move up" ${i ? '' : 'disabled'}>▲</button><button class="ghost" data-dmove="${id}" data-dir="1" aria-label="Move down" ${i < XTR.list.length - 1 ? '' : 'disabled'}>▼</button><button class="danger" data-ddel="${id}">Remove</button>` : ''}</div>
       ${open ? `<ul class="dlrecs">${rows || '<li><span>Nobody yet. Be the first!</span></li>'}</ul>` : ''}</div>`;
-  }).join('') || `<div class="empty"><h3>The list is empty right now</h3><p>${NET.owner ? 'Add a level with Add to demon list, next to it under All levels.' : 'The hardest levels get added here by the moderators.'}</p></div>`;
+  }).join('') || `<div class="empty"><h3>The list is empty right now</h3><p>${NET.owner ? 'Open a level under All levels and press Add to demon list.' : 'The hardest levels get added here by the moderators.'}</p></div>`;
   const top = [...score].sort((a, b) => b[1] - a[1]).slice(0, 20); $('dlTop').hidden = !top.length;
   $('dlTopList').innerHTML = top.map(([id, n]) => `<li><span>${esc(playerName(id))}${id === NET.uid ? ' (you)' : ''}</span><b>${n}</b></li>`).join('');
 }
 function playDemon(e) { if (e) play(demonLevel(e), 'demons'); }
 function watchRecord(id) {
   const q = XTR.recs.find(q => q.id === id), e = q && XTR.list.find(e => e.id === q.entry_id), log = q && readRun(q.run); if (!e || !log) return;
-  cur = demonLevel(e); from = 'demons'; baseHue = cur.hue ?? 200; spIdx = 0; attempt = 1;
+  cur = demonLevel(e); from = $('level').hidden ? 'demons' : 'level'; baseHue = cur.hue ?? 200; spIdx = 0; attempt = 1;
   lastRun = { level: cur.id, start: JSON.stringify(runStart()), log, n: 0, speed: 1, noclip: false, record: true }; watchRun();
 }
 // The completion screen's extra buttons: rate an online level, or put a clean run of a listed level on the demon list.
 function doneExtras() {
   $('doneDeaths').hidden = cur.id === 'test' || cur.id === 'vs';
   const it = cur.id.startsWith('o:') ? findOnline(cur.id.slice(2)) : null, e = demonFor(cur);
-  $('doneRate').hidden = !(it?.uuid && XTR.ready && NET.write && it.author !== NET.uid);
+  $('doneRate').hidden = !(it?.uuid && XTR.ready && NET.write && it.author !== NET.uid && playedIt(cur.id));
   $('doneRate').textContent = XTR.mine.has(it?.uuid) ? 'Change your rating' : 'Rate this level';
   $('doneRecord').hidden = !(e && lastRun && !usedHacks && !practice && NET.write && lastRun.speed === 1 && !lastRun.noclip && !XTR.recs.some(q => q.entry_id === e.id && q.user_id === NET.uid));
   $('doneRecord').disabled = false;
@@ -5980,14 +6151,14 @@ $('tutReplay').addEventListener('click', () => startTour('intro'));
 $('tutEditor').addEventListener('click', editorTour);
 // a first visit (no progress and no levels yet) offers the tour on the home screen
 if (!tut.intro && !Object.keys(bests).length && !customs.length) setTimeout(async () => {
-  if (homeEl.hidden || mode !== 'menu' || tour) return;
+  if ($('home').hidden || mode !== 'menu' || tour) return;
   const v = await ask('Welcome to ICA Dash', 'New here? A one-minute tour shows how to play, change your keys, make an account and build a level.',
     [['yes', 'Show me', true], ['no', 'No thanks']]);
   if (v === 'yes') startTour('intro'); else { tut.intro = 'skipped'; saveTut(); }
 }, 700);
 
 document.fonts?.ready.then(renderHome);
-requestAnimationFrame(frame);
+levelFromLink(); requestAnimationFrame(frame);
 </script>
 </body>
 </html>
