@@ -388,6 +388,31 @@ input:focus-visible + .hchk { outline: 2px solid var(--sun); outline-offset: 2px
 #onList .row { grid-template-columns: minmax(0, 1fr); gap: 10px; } #onList .acts { justify-content: flex-start; }
 .dlrecs button { padding: 6px 10px; font-size: 11px; }
 @media (max-width: 640px) { .board .row { grid-template-columns: minmax(0, 1fr); } .board .row.dl { grid-template-columns: 36px minmax(0, 1fr); } .board .row .acts { justify-content: flex-start; } .board .row.dl .acts { grid-column: 1 / -1; margin-top: 6px; } }
+/* death tracker */
+#deadHud { position: fixed; left: 50%; top: calc(52px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); font-weight: 700; font-size: 15px; white-space: nowrap; text-shadow: 0 1px 3px #000; }
+#deathDlg { width: min(640px, calc(100vw - 32px)); }
+#deathDlg::backdrop { background: rgba(0, 0, 0, .55); }
+#dtBody { display: flex; flex-direction: column; gap: 10px; }
+#deathDlg > .btnrow { position: sticky; bottom: -18px; margin: 0 -20px -18px; padding: 10px 20px 18px; background: var(--ink); } /* Close stays in reach on small screens */
+.dtpick { display: flex; gap: 8px; flex-wrap: wrap; }
+.dtpick select { min-width: 0; flex: 1 1 200px; }
+.dtnums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.dtnums div { background: var(--ink-2); padding: 8px 12px; }
+.dtnums dt { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.dtnums dd { margin: 0; font-family: var(--display); font-weight: 900; font-size: 30px; line-height: 1.05; }
+.dtchart { display: grid; grid-template-columns: repeat(100, minmax(0, 1fr)); height: 104px; margin-top: 4px; border-bottom: 2px solid var(--hair); touch-action: pan-y; cursor: crosshair; }
+.dtchart span { display: flex; align-items: flex-end; padding-right: 1px; }
+.dtchart span.on { background: var(--hair); }
+.dtchart i { flex: 1; background: var(--muted); min-height: 3px; }
+.dtchart .top i { background: var(--sun); }
+.dtaxis { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: -6px; }
+#dtRead { font-family: var(--mono); font-size: 13px; }
+@media (max-width: 640px) { #dtRead { min-height: 2.9em; } } /* two lines there: the table doesn't jump as you point */
+.dttab { border-collapse: collapse; width: 100%; font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; }
+.dttab th { text-align: right; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 400; }
+.dttab td { text-align: right; padding: 1px 0; border-top: 1px solid var(--hair); }
+.dttab :is(td, th):first-child { text-align: left; }
+@media (max-width: 480px) { .dtnums { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dtchart span { padding-right: .5px; } }
 /* versus */
 .vsbox { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .vsbox > div { background: var(--ink-2); padding: 18px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
@@ -426,6 +451,7 @@ input:focus-visible + .hchk { outline: 2px solid var(--sun); outline-offset: 2px
   <div class="prog"><div class="track"><i id="pbar"></i><b id="vsMark" hidden></b></div><span id="pct">0%</span></div>
   <div class="hudr"><span id="att">Att 1</span><span id="vsHud" hidden></span><span id="hackTag"></span></div>
   <div id="spSwitch" hidden><button class="ghost" id="spPrev" title="Previous start (←)">◀</button><span id="spLabel"></span><button class="ghost" id="spNext" title="Next start (→)">▶</button></div>
+  <div id="deadHud" hidden></div>
   <div id="pcBtns" hidden><button class="ghost" id="pcPlace" title="Place a checkpoint (Z)">◆ Place</button><button class="ghost" id="pcDel" title="Remove the newest checkpoint (X)">✕ Remove</button></div>
 </div>
 
@@ -513,6 +539,7 @@ input:focus-visible + .hchk { outline: 2px solid var(--sun); outline-offset: 2px
   <div class="wrap" style="width:min(780px,100%);margin-inline:0">
     <button class="ghost backbtn" data-go="home">← Back</button>
     <div class="head"><h2 style="font-family:var(--display);font-size:clamp(48px,9vw,88px);line-height:.9;text-transform:uppercase">Levels</h2><span class="label">↑ ↓ to pick · Enter to play</span></div>
+    <div class="btnrow"><button class="ghost" id="lvDeaths">Death tracker</button></div>
     <div class="btnrow" id="devBar" hidden>
       <button class="ghost" id="lvEditMode" aria-pressed="false">Edit levels: Off</button>
       <button class="ghost" id="lvCopyEdits">Copy all edits</button>
@@ -835,6 +862,13 @@ input:focus-visible + .hchk { outline: 2px solid var(--sun); outline-offset: 2px
   <p class="warn" id="rateMsg"></p>
   <div class="btnrow"><button class="primary" id="rateSave">Save rating</button><button class="ghost" id="rateDel">Remove my rating</button><button class="ghost" id="rateCancel">Cancel</button></div>
 </dialog>
+<dialog class="tutdlg" id="deathDlg" aria-labelledby="dtTitle">
+  <h2 id="dtTitle">Death tracker</h2>
+  <div class="dtpick"><select class="field" id="dtLevel" aria-label="Level"></select><select class="field" id="dtRuns" aria-label="Which runs"></select></div>
+  <div id="dtBody"></div>
+  <label class="hrow"><input type="checkbox" class="sr" id="dtShow"><span class="hchk"></span>Show where I died after each death</label>
+  <div class="btnrow"><button class="primary" id="dtClose">Close</button><button class="danger" id="dtReset">Reset this level</button></div>
+</dialog>
 <div class="panel edpop" id="shipHint" hidden role="dialog" aria-labelledby="shTitle">
   <div class="head"><h2 id="shTitle">Custom ship</h2></div>
   <p>Your ship is placed the way Geometry Dash places ships. If it looks weird (too big, too small, or your cube isn't sitting in it right), change its offsets with the sliders under Ship: Size, Width, Height, Move right, Move down and Pilot cube down.</p>
@@ -845,7 +879,7 @@ input:focus-visible + .hchk { outline: 2px solid var(--sun); outline-offset: 2px
     <div class="head"><h2>Paused</h2><span class="label" id="pauseInfo"></span></div>
     <p class="note" id="pauseName"></p>
     <p class="note" id="pauseSong"></p>
-    <div class="btnrow"><button class="primary" id="pResume">Resume</button><button class="ghost" id="pRestart">Restart</button><button class="ghost" id="pPractice">Practice mode</button><button class="ghost" id="pExit">Exit level</button></div>
+    <div class="btnrow"><button class="primary" id="pResume">Resume</button><button class="ghost" id="pRestart">Restart</button><button class="ghost" id="pPractice">Practice mode</button><button class="ghost" id="pDeaths">Deaths</button><button class="ghost" id="pExit">Exit level</button></div>
     <label class="hrow" id="pAutoRow"><input type="checkbox" class="sr" id="pAuto"><span class="hchk"></span>Auto checkpoints</label>
     <p class="note" id="pauseHint"></p>
   </div>
@@ -856,7 +890,7 @@ input:focus-visible + .hchk { outline: 2px solid var(--sun); outline-offset: 2px
     <div class="head"><h2 id="doneTitle">Complete</h2><span class="label">100%</span></div>
     <dl class="stat" id="doneStats"></dl>
     <p class="note" id="doneMsg"></p>
-    <div class="btnrow"><button class="primary" id="doneReplay">Replay</button><button class="ghost" id="doneWatch" hidden>Watch your run</button><button class="ghost" id="doneRate" hidden>Rate this level</button><button class="primary" id="doneRecord" hidden>Put it on the demon list</button><button class="ghost" id="doneBack">Back</button></div>
+    <div class="btnrow"><button class="primary" id="doneReplay">Replay</button><button class="ghost" id="doneWatch" hidden>Watch your run</button><button class="ghost" id="doneDeaths">Deaths</button><button class="ghost" id="doneRate" hidden>Rate this level</button><button class="primary" id="doneRecord" hidden>Put it on the demon list</button><button class="ghost" id="doneBack">Back</button></div>
   </div>
 </section>
 
@@ -1472,7 +1506,7 @@ const store = {
 };
 // Online state, filled in once the platform answers (see "online" further down). Declared here because store.set reports
 // changes to the synced keys as soon as anything is saved.
-const SYNCED = new Set(['zd-best', 'zd-ach', 'zd-stats', 'zd-icon', 'zd-levels', 'zd-coins']);
+const SYNCED = new Set(['zd-best', 'zd-ach', 'zd-stats', 'zd-icon', 'zd-levels', 'zd-coins', 'zd-deaths']);
 const NET = { ready: false, write: false, reason: '', db: null, uid: null, owner: false, defaultName: 'Player', sync: true, key: null, salt: null,
   locked: false, cloudEnc: null, players: {}, uploads: {}, likes: {}, loaded: {}, slow: false, profileChecked: false, supa: false, sb: null };
 // Graphics settings. Low detail: 0.75x resolution, no glow, flat background, no grid inside walls. Low latency: the canvas
@@ -1600,8 +1634,8 @@ store.set('zd-overrides', overrides);
 for (const l of LEVELS) { l.orig = l.code; if (typeof overrides[l.id] === 'string') l.code = overrides[l.id]; }
 let editMain = false;
 if (!unlocked) hacks = { ...HACK_DEFAULTS }; // hacks only apply once the menu is found
-const cheating = () => hacks.noclip || hacks.speed !== 1 || hacks.start > 0 || hacks.path || hacks.auto || (spIdx > 0 && cur?.id !== 'test')
-  || (hacks.macro === 'play' && !!macros[cur?.id]);
+const helped = () => hacks.noclip || hacks.speed !== 1 || hacks.path || hacks.auto || (hacks.macro === 'play' && !!macros[cur?.id]);
+const cheating = () => helped() || hacks.start > 0 || (spIdx > 0 && cur?.id !== 'test');
 // Start position switcher (like GD's mod menus): in normal play, 0 is the level's start and 1..n its start positions that are on.
 let spIdx = 0;
 const spList = () => world.starts.filter(o => !(o.f & 8));
@@ -2295,7 +2329,7 @@ function reset() {
   trail = hasBody(p) ? [] : [[p.x, p.y]]; trail2 = p.dual && !hasBody(p) ? [[p.x, p.y2]] : [];
   plan = hacks.auto ? findPath(world, stateOf(p), Infinity, 300000, false) || [] : []; // autoplay: route to the end, worked out now
   songStop(); if (!p.wait) setTimeout(attemptMusic, 0); // each attempt starts the song again, from where it starts (a checkpoint: that spot)
-  startRecording(cp);
+  trackStart(); startRecording(cp);
 }
 
 // ---------- replays and macros ----------
@@ -2395,6 +2429,98 @@ function exitPlay() {
   if (from === 'versus') vsLeave();
   go(from);
 }
+// ---------- death tracker ----------
+// deaths: level id -> { n: name, r: { kind: { w: finished runs, d: { percent: deaths } } } }, the level played last at the end.
+// The kinds are '0' (from the start), 'p' (practice) and '1'-'99' (from a start position there). Runs with help (noclip,
+// speedhack, bots...) aren't tracked, but ones from a start position are, on their own.
+let deaths = store.get('zd-deaths', {}), deadHud = store.get('zd-deadhud', true), runFrom = null; // runFrom: where this attempt began, null = not tracked
+const trackStart = () => { $('deadHud').hidden = true; runFrom = cur.id === 'test' || cur.id === 'vs' || helped() ? null : p.x > world.end / 100 ? Math.min(99, Math.floor(p.x / world.end * 100)) : 0; };
+function trackEnd(pct) { // pct: where it died, 100 = finished
+  if (runFrom === null) return;
+  const e = deaths[cur.id] || { r: {} }, k = practice ? 'p' : String(runFrom), q = e.r[k] ??= { w: 0, d: {} };
+  e.n = cur.name; delete deaths[cur.id]; deaths[cur.id] = e;
+  if (pct === 100) q.w++; else q.d[pct] = (q.d[pct] || 0) + 1;
+  const ids = Object.keys(deaths); if (ids.length > 200) delete deaths[ids[0]]; // the one played longest ago
+  store.set('zd-deaths', deaths);
+  if (pct < 100 && deadHud) { const n = q.d[pct]; $('deadHud').textContent = `${pct}%` + (n > 1 ? ` · died here ${n} times` : ''); $('deadHud').hidden = false; }
+}
+// Combining two devices keeps the higher count of each, so syncing the same save twice never counts a death twice.
+function mergeDeaths(o) {
+  const num = v => Number.isInteger(v) && v > 0 ? Math.min(v, 1e9) : 0;
+  for (const [id, e] of Object.entries(o && typeof o === 'object' ? o : {})) {
+    if (id.length > 120 || id === '__proto__' || !e?.r) continue;
+    const mine = deaths[id] ??= { n: String(e.n || 'Level').slice(0, 40), r: {} };
+    for (const [k, q] of Object.entries(e.r)) {
+      if (!/^(p|\d\d?)$/.test(k) || !q) continue;
+      const t = mine.r[k] ??= { w: 0, d: {} }; t.w = Math.max(t.w, num(q.w));
+      for (const [x, n] of Object.entries(q.d || {})) if (/^\d\d?$/.test(x) && num(n)) t.d[x] = Math.max(t.d[x] || 0, num(n));
+    }
+  }
+  store.set('zd-deaths', deaths);
+}
+// The part of it that goes in the cloud save: the levels played last, in the room the rest of the save leaves.
+function deathsFor(room) {
+  const out = []; for (const [id, e] of Object.entries(deaths).reverse()) { room -= JSON.stringify(e).length + id.length + 4; if (room < 0) break; out.unshift([id, e]); }
+  return Object.fromEntries(out);
+}
+let dtId = '', dtKind = '0', dtOn = -1;
+const dtName = id => (LEVELS.find(l => l.id === id) || customs.find(l => l.id === id))?.name || deaths[id]?.n || cur?.name || 'Level';
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+function dtData() { // d: deaths per percent; got(x): how many runs got as far as x
+  const q = deaths[dtId]?.r[dtKind] || { w: 0, d: {} }, d = Array.from({ length: 100 }, (_, i) => q.d[i] || 0);
+  const reach = Array(101).fill(q.w); for (let i = 99; i >= 0; i--) reach[i] = reach[i + 1] + d[i];
+  return { d, w: q.w, reach, died: reach[0] - q.w, top: d.indexOf(Math.max(...d)) };
+}
+function openDeaths(id) {
+  dtId = id && id !== 'test' && id !== 'vs' ? id : Object.keys(deaths).at(-1) || LEVELS[0].id;
+  dtKind = cur && dtId === cur.id && practice ? 'p' : '0'; $('dtShow').checked = deadHud; renderDeaths();
+  if (!$('deathDlg').open) $('deathDlg').showModal();
+}
+function renderDeaths() {
+  const ids = [...new Set([dtId, ...Object.keys(deaths).reverse()])], r = deaths[dtId]?.r || {};
+  $('dtLevel').innerHTML = ids.map(id => `<option value="${esc(id)}">${esc(dtName(id))}</option>`).join(''); $('dtLevel').value = dtId;
+  const kinds = ['0', ...Object.keys(r).filter(k => k !== 'p' && k !== '0').sort((a, b) => a - b), 'p'];
+  $('dtRuns').innerHTML = kinds.map(k => `<option value="${k}">${k === '0' ? 'From the start' : k === 'p' ? 'Practice' : `From ${k}%`}</option>`).join(''); $('dtRuns').value = dtKind;
+  $('dtReset').hidden = !deaths[dtId]; $('dtReset').textContent = 'Reset this level'; delete $('dtReset').dataset.armed;
+  const { d, w, reach, died, top } = dtData(), runs = died + w, prac = dtKind === 'p', from = prac ? 0 : +dtKind; dtOn = -1;
+  if (!runs) { $('dtBody').innerHTML = `<p class="note">${prac ? 'No practice deaths here yet.' : 'No deaths here yet. Play the level and every death shows up here.'}</p>`; return; }
+  const max = d[top], best = w ? 100 : d.findLastIndex(n => n), avg = Math.round((d.reduce((a, n, i) => a + n * i, 0) + w * 100) / runs);
+  const rows = []; for (let a = Math.floor(from / 10) * 10; a < 100 && reach[Math.max(a, from)]; a += 10) {
+    const lo = Math.max(a, from), n = reach[lo], x = n - reach[a + 10];
+    rows.push(`<tr><td>${lo}–${a + 9}%</td>${prac ? `<td>${x}</td><td>${Math.round(x / died * 100) || 0}%</td>` : `<td>${n}</td><td>${x}</td><td>${Math.floor((n - x) / n * 100)}%</td>`}</tr>`);
+  }
+  // (practice goes on from checkpoints, so "how many got here" means nothing there: it shows each part's share of the deaths)
+  $('dtBody').innerHTML = `<dl class="dtnums"><div><dt>Deaths</dt><dd>${died}</dd></div><div><dt>Finished</dt><dd>${w}</dd></div><div><dt>Best</dt><dd>${best}%</dd></div><div><dt>${prac ? 'Worst spot' : 'Average run'}</dt><dd>${prac ? (died ? top + '%' : '–') : avg + '%'}</dd></div></dl>
+    <div class="dtchart" id="dtChart" role="img" aria-label="Deaths at each percent of the level; the table below has the numbers">${d.map((n, i) => `<span${n && n === max ? ' class="top"' : ''}>${n ? `<i style="height:${n / max * 100}%"></i>` : ''}</span>`).join('')}</div>
+    <div class="dtaxis" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+    <p id="dtRead"></p>
+    <table class="dttab"><thead><tr><th>Part</th>${prac ? '<th>Deaths</th><th>Of all</th>' : '<th>Got there</th><th>Died</th><th>Passed</th>'}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+  dtRead(-1);
+}
+function dtRead(i) { // the line under the chart: the percent you point at, or the worst spot
+  const { d, reach, died, top } = dtData(), all = $('dtChart').children, x = i < 0 ? top : i, n = d[x];
+  if (dtOn >= 0) all[dtOn].classList.remove('on'); dtOn = i; if (i >= 0) all[i].classList.add('on');
+  $('dtRead').textContent = !died ? 'You finished it without dying.' : (i < 0 ? 'Worst spot: ' : '') + `${x}% · ${plural(n, 'death')}`
+    + (dtKind === 'p' ? '' : reach[x] ? ` · ${plural(reach[x], 'run')} got here, ${Math.floor((reach[x] - n) / reach[x] * 100)}% made it past` : ' · no run got here yet');
+}
+$('dtBody').addEventListener('pointermove', e => {
+  const c = $('dtChart'); if (!c) return;
+  if (!c.contains(e.target)) { if (dtOn >= 0 && e.pointerType === 'mouse') dtRead(-1); return; }
+  const b = c.getBoundingClientRect(), i = Math.min(99, Math.max(0, Math.floor((e.clientX - b.left) / b.width * 100))); if (i !== dtOn) dtRead(i);
+});
+$('dtBody').addEventListener('pointerdown', e => { const c = $('dtChart'); if (c?.contains(e.target)) { const b = c.getBoundingClientRect(); dtRead(Math.min(99, Math.max(0, Math.floor((e.clientX - b.left) / b.width * 100)))); } });
+$('dtBody').addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && dtOn >= 0 && $('dtChart')) dtRead(-1); });
+$('dtLevel').onchange = () => { dtId = $('dtLevel').value; dtKind = '0'; renderDeaths(); };
+$('dtRuns').onchange = () => { dtKind = $('dtRuns').value; renderDeaths(); };
+$('dtShow').onchange = () => { deadHud = $('dtShow').checked; store.set('zd-deadhud', deadHud); if (!deadHud) $('deadHud').hidden = true; };
+$('dtReset').onclick = () => {
+  const b = $('dtReset'); if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Delete these counts?'; return; }
+  delete deaths[dtId]; store.set('zd-deaths', deaths); dtKind = '0'; renderDeaths(); $('dtClose').focus();
+};
+$('dtClose').onclick = () => $('deathDlg').close();
+$('deathDlg').addEventListener('keydown', e => e.stopPropagation()); // Esc closes this, not the pause menu behind it
+$('lvDeaths').onclick = () => openDeaths(); $('pDeaths').onclick = $('doneDeaths').onclick = () => openDeaths(cur.id);
+
 function saveBest(pct) {
   if (cur.id === 'test' || cur.id === 'vs' || usedHacks) return; // ('vs': a friend's own level, played in a match)
   if (practice) { if (pct > (pbests[cur.id] || 0)) { pbests[cur.id] = pct; store.set('zd-pbest', pbests); } return; } // GD keeps a separate practice best
@@ -2415,7 +2541,7 @@ function die() {
         shard: 5 + Math.random() * 11, rot: Math.random() * 6.283, vr: (Math.random() - 0.5) * 24, dr: 3.2, col: cols[i % 3] });
     }
   }
-  saveBest(Math.min(99, Math.floor(p.x / world.end * 100)));
+  const pct = Math.min(99, Math.max(0, Math.floor(p.x / world.end * 100))); saveBest(pct); trackEnd(pct);
   if (!usedHacks && cur.id !== 'test') {
     stats.attempts++; store.set('zd-stats', stats);
     if (stats.attempts >= 100) grant('att100');
@@ -2431,7 +2557,7 @@ function endTest() {
 function win() {
   songStop(); SFX.win();
   if (cur.id === 'test' && from === 'editor') { saveBest(100); return endTest(); }
-  mode = 'win'; saveBest(100); $('hud').hidden = true; show('done');
+  mode = 'win'; saveBest(100); trackEnd(100); $('hud').hidden = true; show('done');
   // the run you just finished, to watch again (and, with Macro > Record, kept as this level's macro)
   lastRun = rec && !rec.bad ? { level: rec.level, start: rec.start, log: rec.log, n: rec.n, speed: rec.speed, noclip: rec.noclip } : rp?.run || null;
   if (lastRun && hacks.macro === 'record') { macros[cur.id] = lastRun; store.set('zd-macros', macros); toast(`Macro saved for ${cur.name}`); renderHacks(); }
@@ -2655,7 +2781,7 @@ function pauseGame() {
   if (sg.k === 2) SCP.w?.getCurrentSound(t => { if (t?.title && $('scCredit')) $('scCredit').textContent = `${t.user?.username ? t.user.username + ' – ' : ''}${t.title}`; });
   $('pauseInfo').textContent = `${Math.min(100, Math.max(0, Math.floor(p.x / world.end * 100)))}% · Attempt ${attempt}`;
   $('pauseName').textContent = cur.name + (usedHacks ? ' · hacks on' : '');
-  $('pExit').textContent = from === 'editor' ? 'Back to editor' : from === 'versus' ? 'Give up' : 'Exit level'; $('pPractice').hidden = from === 'versus';
+  $('pExit').textContent = from === 'editor' ? 'Back to editor' : from === 'versus' ? 'Give up' : 'Exit level'; $('pPractice').hidden = from === 'versus'; $('pDeaths').hidden = cur.id === 'test' || cur.id === 'vs';
   $('pauseHint').textContent = `${keyName(keys.exit)} resumes.` + (keys.restart ? ` ${keyName(keys.restart)} ${practice ? 'goes back to your newest checkpoint' : 'restarts'}.` : '') + (from === 'versus' ? ' The match goes on while you\'re paused.' : '');
   $('pPractice').textContent = practice ? 'Exit practice' : 'Practice mode'; $('pAuto').checked = autoCp; $('pAutoRow').hidden = !practice;
   $('pResume').focus();
@@ -4219,6 +4345,7 @@ function readHacks() {
   if (hacks.auto && !was.auto && p) { plan = []; p.sub = 0; } // turning autoplay on mid-run: plan from where you are
   store.set('zd-hacks', hacks); renderHacks();
   if (cheating() && (mode === 'play' || mode === 'dead' || mode === 'pause')) usedHacks = true; // switching a hack on mid-run voids that run's best
+  if (helped()) runFrom = null; // ...and the death tracker leaves it out
   updateHackTag();
 }
 for (const r of document.querySelectorAll('[name=hMacro]')) r.addEventListener('change', readHacks);
@@ -4647,6 +4774,7 @@ function pushProfile(name) { // public profile: player name + icon colours, debo
 function savePayload() {
   const p = { v: 1, bests, ach, stats, customs, icon: { ...icon }, coins: savedCoins };
   for (const k of ['shipCustom', 'cubeCustom', 'custom']) if (JSON.stringify(p).length > 180000) delete p.icon[k]; // uploaded pictures are the first things dropped from a too-big save
+  p.deaths = deathsFor(Math.min(50000, 170000 - JSON.stringify(p).length)); // only in the room that's left
   return p;
 }
 function cloudSave(manual) {
@@ -4675,7 +4803,7 @@ function mergeSave(s) {
   stats.attempts = Math.max(stats.attempts, Math.floor(+s.stats?.attempts || 0));
   for (const [k, v] of Object.entries(s.coins || {})) if (typeof k === 'string' && k.length <= 120 && Array.isArray(v)) // coins: combined per level
     savedCoins[k] = [...new Set([...(savedCoins[k] || []), ...v.filter(n => Number.isInteger(n) && n >= 0 && n < 1000)])].sort((a, b) => a - b);
-  store.set('zd-coins', savedCoins);
+  store.set('zd-coins', savedCoins); mergeDeaths(s.deaths);
   for (const l of Array.isArray(s.customs) ? s.customs : []) {
     if (l && typeof l.id === 'string' && typeof l.code === 'string' && !customs.some(c => c.id === l.id))
       customs.push({ id: l.id.slice(0, 40), name: String(l.name || 'Untitled level').slice(0, 40), code: l.code });
@@ -5070,6 +5198,7 @@ function watchRecord(id) {
 }
 // The completion screen's extra buttons: rate an online level, or put a clean run of a listed level on the demon list.
 function doneExtras() {
+  $('doneDeaths').hidden = cur.id === 'test' || cur.id === 'vs';
   const it = cur.id.startsWith('o:') ? findOnline(cur.id.slice(2)) : null, e = demonFor(cur);
   $('doneRate').hidden = !(it?.uuid && XTR.ready && NET.write && it.author !== NET.uid);
   $('doneRate').textContent = XTR.mine.has(it?.uuid) ? 'Change your rating' : 'Rate this level';
