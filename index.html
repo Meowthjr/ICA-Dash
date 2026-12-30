@@ -362,6 +362,29 @@ input:focus-visible + .hchk { outline: 2px solid var(--sun); outline-offset: 2px
 .stat dt { color: var(--muted); text-transform: uppercase; letter-spacing: .1em; font-size: 12px; align-self: center; }
 .stat dd { margin: 0; font-weight: 700; }
 /* online + account */
+.demonbar { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; text-align: left; text-transform: none; letter-spacing: 0; padding: 12px 18px; background: var(--ink-2); color: var(--paper); box-shadow: inset 6px 0 0 var(--sun); }
+.demonbar:hover { background: var(--sun); color: var(--on-sun); }
+.demonbar b { font-family: var(--display); font-weight: 900; font-size: 32px; line-height: 1; text-transform: uppercase; }
+.demonbar small { font-size: 12px; letter-spacing: .04em; opacity: .85; }
+.board .row.dl { grid-template-columns: 52px minmax(0, 1fr) auto; }
+.board .row.dl .no { grid-row: auto; font-family: var(--display); font-weight: 900; font-size: 40px; line-height: 1; color: var(--sun); }
+.dlrecs { grid-column: 1 / -1; list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid var(--hair); }
+.dlrecs li { display: flex; align-items: center; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--hair); font-family: var(--mono); font-size: 13px; }
+.dlrecs li span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.dlrecs .bad { color: var(--muted); }
+.dltop { margin: 8px 0 0; padding: 0; list-style: none; counter-reset: n; max-width: 460px; }
+.dltop li { counter-increment: n; display: flex; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--hair); font-family: var(--mono); font-size: 14px; }
+.dltop li::before { content: counter(n); width: 2ch; color: var(--sun); font-weight: 700; }
+.dltop li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#rateDlg { width: min(460px, calc(100vw - 32px)); }
+#rateDlg::backdrop { background: rgba(0, 0, 0, .55); }
+.ratehard { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.ratehard button { padding: 10px 4px; font-size: 12px; letter-spacing: .04em; background: var(--ink-2); color: var(--paper); }
+.ratehard [aria-pressed=true] { background: var(--sun); color: var(--on-sun); }
+.ratestars { display: flex; gap: 2px; }
+.ratestars button { background: none; clip-path: none; padding: 2px 6px; font-size: 34px; line-height: 1; color: var(--hair); }
+.ratestars button.on { color: #ffb400; }
+@media (max-width: 640px) { .board .row, .board .row.dl { grid-template-columns: minmax(0, 1fr); } .board .row .acts { justify-content: flex-start; } }
 .field { flex: 1; min-width: 180px; background: var(--ink-2); border: 0; border-bottom: 3px solid var(--sun); padding: 10px 12px; font: inherit; color: inherit; user-select: text; }
 .field:focus-visible { outline: 2px solid var(--sun); outline-offset: 2px; }
 .field:disabled { opacity: .5; }
@@ -655,12 +678,26 @@ input:focus-visible + .hchk { outline: 2px solid var(--sun); outline-offset: 2px
   <div class="wrap" style="width:min(820px,100%);margin-inline:0">
     <button class="ghost backbtn" data-go="home">← Back</button>
     <div class="head"><h2 style="font-family:var(--display);font-size:clamp(48px,9vw,88px);line-height:.9;text-transform:uppercase">Online levels</h2><span class="label" id="onCount"></span></div>
+    <button class="demonbar" data-go="demons"><b>Demon list</b><small id="mDemons">The hardest levels, and who beat them</small></button>
     <div class="btnrow">
       <input type="search" class="field" id="onSearch" placeholder="Search levels or players" aria-label="Search online levels">
-      <button class="ghost" data-sort="new" aria-pressed="true">Newest</button><button class="ghost" data-sort="liked" aria-pressed="false">Most liked</button><button class="ghost" data-sort="mine" aria-pressed="false">Mine</button>
+      <button class="ghost" data-sort="new" aria-pressed="true">Newest</button><button class="ghost" data-sort="liked" aria-pressed="false">Most liked</button><button class="ghost" data-sort="rated" aria-pressed="false">Top rated</button><button class="ghost" data-sort="hard" aria-pressed="false">Hardest</button><button class="ghost" data-sort="mine" aria-pressed="false">Mine</button>
     </div>
     <p class="note" id="onMsg"></p>
     <div class="board" id="onList"></div>
+  </div>
+</section>
+
+<section class="screen" id="demons" hidden>
+  <div class="wrap" style="width:min(820px,100%);margin-inline:0">
+    <button class="ghost backbtn" data-go="online">← Online levels</button>
+    <div class="head"><h2 style="font-family:var(--display);font-size:clamp(48px,9vw,88px);line-height:.9;text-transform:uppercase">Demon list</h2><span class="label" id="dlCount"></span></div>
+    <p class="note" id="dlMsg"></p>
+    <div class="board" id="dlList"></div>
+    <div id="dlTop" hidden>
+      <h3 class="label">Best players</h3>
+      <ol class="dltop" id="dlTopList"></ol>
+    </div>
   </div>
 </section>
 
@@ -734,6 +771,14 @@ input:focus-visible + .hchk { outline: 2px solid var(--sun); outline-offset: 2px
   <p class="warn" id="sgMsg"></p>
   <p class="note">Download the song from its Newgrounds page, then load the file here. It's kept in this browser, so every level with this song can use it.</p>
 </div>
+<dialog class="tutdlg" id="rateDlg" aria-labelledby="rateTitle">
+  <h2 id="rateTitle">Rate this level</h2>
+  <p id="rateName"></p>
+  <span class="label" id="rateHardL">How hard is it?</span><div class="ratehard" id="rateHard" role="group" aria-labelledby="rateHardL"></div>
+  <span class="label" id="rateStarsL">How good is it?</span><div class="ratestars" id="rateStars" role="group" aria-labelledby="rateStarsL"></div>
+  <p class="warn" id="rateMsg"></p>
+  <div class="btnrow"><button class="primary" id="rateSave">Save rating</button><button class="ghost" id="rateDel">Remove my rating</button><button class="ghost" id="rateCancel">Cancel</button></div>
+</dialog>
 <div class="panel edpop" id="shipHint" hidden role="dialog" aria-labelledby="shTitle">
   <div class="head"><h2 id="shTitle">Custom ship</h2></div>
   <p>Your ship is placed the way Geometry Dash places ships. If it looks weird (too big, too small, or your cube isn't sitting in it right), change its offsets with the sliders under Ship: Size, Width, Height, Move right, Move down and Pilot cube down.</p>
@@ -755,7 +800,7 @@ input:focus-visible + .hchk { outline: 2px solid var(--sun); outline-offset: 2px
     <div class="head"><h2 id="doneTitle">Complete</h2><span class="label">100%</span></div>
     <dl class="stat" id="doneStats"></dl>
     <p class="note" id="doneMsg"></p>
-    <div class="btnrow"><button class="primary" id="doneReplay">Replay</button><button class="ghost" id="doneWatch" hidden>Watch your run</button><button class="ghost" id="doneBack">Back</button></div>
+    <div class="btnrow"><button class="primary" id="doneReplay">Replay</button><button class="ghost" id="doneWatch" hidden>Watch your run</button><button class="ghost" id="doneRate" hidden>Rate this level</button><button class="primary" id="doneRecord" hidden>Put it on the demon list</button><button class="ghost" id="doneBack">Back</button></div>
   </div>
 </section>
 
@@ -2243,7 +2288,8 @@ function watchRun() {
   draw(performance.now() / 1000, 0, 400); simT = lastDraw = performance.now(); // paint ahead first, as play() does
   document.activeElement?.blur();
 }
-function endWatch() { // back to the completion screen, as it was
+function endWatch() { // back to the completion screen, as it was (or to the demon list, from someone's record there)
+  if (rp?.run.record) { songStop(); rp = null; held = false; inputs.length = 0; $('hud').hidden = true; updateHackTag(); return go('demons'); }
   rp = null; songStop(); held = false; inputs.length = 0; mode = 'win'; $('hud').hidden = true; show('done'); updateHackTag();
 }
 // The state a start position sets: its place, speed, gamemode, size, gravity and dual; portals behind it are skipped.
@@ -2332,7 +2378,7 @@ function win() {
   // the run you just finished, to watch again (and, with Macro > Record, kept as this level's macro)
   lastRun = rec && !rec.bad ? { level: rec.level, start: rec.start, log: rec.log, n: rec.n, speed: rec.speed, noclip: rec.noclip } : rp?.run || null;
   if (lastRun && hacks.macro === 'record') { macros[cur.id] = lastRun; store.set('zd-macros', macros); toast(`Macro saved for ${cur.name}`); renderHacks(); }
-  $('doneWatch').hidden = !lastRun; rp = null; rec = null;
+  $('doneWatch').hidden = !lastRun; rp = null; rec = null; doneExtras();
   // coins only count on a finished run without hacks; each one is kept once you've finished with it
   if (world.coins.length && !usedHacks && !practice && cur.id !== 'test' && p.coins?.length) {
     savedCoins[cur.id] = [...new Set([...(savedCoins[cur.id] || []), ...p.coins])].sort((a, b) => a - b); store.set('zd-coins', savedCoins);
@@ -3580,7 +3626,8 @@ function go(id) {
   if (id === 'create') renderCustoms();
   if (id === 'icons') { renderIcons(); loadComm(); }
   if (id === 'settings') { listening = null; renderBinds(); $('hackNote').hidden = !unlocked; renderAccount(); $('gfxLow').checked = gfx.low; $('gfxLat').checked = gfx.lat; $('gfxAhead').checked = gfx.ahead; }
-  if (id === 'online') renderOnline();
+  if (id === 'online') { renderOnline(); loadExtras(); }
+  if (id === 'demons') { renderDemons(); loadExtras(); }
   if (id === 'home') { demo = null; demoFails = 0; renderHome(); } // the demo starts its current level over (the level screen changed the backdrop)
   if (id === 'achievements') renderAch();
 }
@@ -4239,6 +4286,15 @@ document.addEventListener('click', e => {
   else if (d.oget) { const it = findOnline(d.oget); if (it) { const id = missingSong({ id: 'o', code: it.code }); if (id) songGate({ id: 'o:' + it.key, name: it.name, code: it.code, hue: 200 }, 'online', id); } }
   else if (d.oplay) { const it = findOnline(d.oplay); if (it) play({ id: 'o:' + it.key, name: it.name, code: it.code, hue: 200 }, 'online'); }
   else if (d.olike) toggleLike(d.olike);
+  else if (d.orate) openRate(findOnline(d.orate));
+  else if (d.dadd) addDemon(findOnline(d.dadd));
+  else if (d.dplay) playDemon(XTR.list.find(e => e.id === d.dplay));
+  else if (d.drecs) { dlOpen = dlOpen === d.drecs ? '' : d.drecs; renderDemons(); }
+  else if (d.dwatch) watchRecord(d.dwatch);
+  else if (d.dmove) moveDemon(d.dmove, +d.dir);
+  else if (d.ddel || d.drdel) { // two clicks, like deleting a level
+    if (!d.armed) { d.armed = '1'; b.textContent = 'Confirm'; } else if (d.ddel) removeDemon(d.ddel); else removeRecord(d.drdel);
+  }
   else if (d.ocopy) {
     const it = findOnline(d.ocopy);
     if (it) { customs.push({ id: 'c' + Date.now(), name: it.name, code: it.code }); store.set('zd-levels', customs); toast(`"${it.name}" copied to Your levels`); }
@@ -4598,7 +4654,7 @@ function supaDb(sb, uid) {
   const lkey = l => l.author + ':' + (l.local_id || l.id); // same key shape as the claude.ai version: author:levelId
   const shape = {
     players: () => Object.fromEntries(raw.profiles.map(p => [p.id, { name: p.username, icon: p.icon }])),
-    uploads: () => { const o = {}; for (const l of raw.levels) (o[l.author] ??= { levels: [] }).levels.push({ id: l.local_id || l.id, name: l.name, code: l.code, created: Date.parse(l.created_at) }); return o; },
+    uploads: () => { const o = {}; for (const l of raw.levels) (o[l.author] ??= { levels: [] }).levels.push({ id: l.local_id || l.id, uuid: l.id, name: l.name, code: l.code, created: Date.parse(l.created_at) }); return o; },
     likes: () => { const keys = new Map(raw.levels.map(l => [l.id, lkey(l)])), o = {}; for (const k of raw.likes) if (keys.has(k.level_id)) (o[k.user_id] ??= { ids: [] }).ids.push(keys.get(k.level_id)); return o; },
   };
   let pending = null;
@@ -4688,7 +4744,7 @@ async function netInit() {
     if (col === 'players' && !NET.profileChecked && NET.write) { NET.profileChecked = true; if (!NET.players[NET.uid]) pushProfile(NET.defaultName); }
     renderNetAll();
   }, e => { NET.slow = true; renderNetAll(); });
-  watch('players'); watch('uploads'); watch('likes');
+  watch('players'); watch('uploads'); watch('likes'); loadExtras();
   setTimeout(() => { if (!NET.loaded.uploads) { NET.slow = true; renderNetAll(); } }, 10000);
   if (NET.uid) await cloudLoad();
   renderNetAll();
@@ -4715,7 +4771,7 @@ function onlineItems() {
   for (const [author, doc] of Object.entries(NET.uploads)) for (const l of Array.isArray(doc?.levels) ? doc.levels : []) {
     if (!l || typeof l.id !== 'string' || typeof l.code !== 'string' || l.code.length > 60000) continue;
     const key = author + ':' + l.id;
-    items.push({ key, author, id: l.id, name: String(l.name || 'Untitled level').slice(0, 40), code: l.code, created: +l.created || 0, likes: counts.get(key) || 0 });
+    items.push({ key, author, id: l.id, uuid: NET.supa ? l.uuid : null, name: String(l.name || 'Untitled level').slice(0, 40), code: l.code, created: +l.created || 0, likes: counts.get(key) || 0 });
   }
   return items;
 }
@@ -4733,7 +4789,9 @@ function renderOnline() {
   $('onCount').textContent = `${items.length} level${items.length === 1 ? '' : 's'} online`;
   if (q) items = items.filter(it => it.name.toLowerCase().includes(q) || playerName(it.author).toLowerCase().includes(q));
   if (onSort === 'mine') items = items.filter(it => it.author === NET.uid);
-  items.sort(onSort === 'liked' ? (a, b) => b.likes - a.likes || b.created - a.created : (a, b) => b.created - a.created);
+  const by = { liked: it => it.likes, rated: it => rateScore(it.uuid), hard: it => rateOf(it.uuid)?.hard || 0 }[onSort];
+  items.sort((a, b) => (by ? by(b) - by(a) : 0) || b.created - a.created);
+  document.querySelectorAll('[data-sort=rated], [data-sort=hard]').forEach(b => { b.hidden = !XTR.ready; }); document.querySelector('.demonbar').hidden = !NET.supa;
   $('onMsg').textContent = (NET.slow && !NET.loaded.uploads ? 'Online levels can\'t be reached yet. ' : '')
     + (NET.write ? 'Upload your own from Create → Your levels.' : NET.supa ? 'Sign in under Settings → Account to upload and like levels.'
       : 'You can play online levels; uploading and likes need Contributor access to this game.');
@@ -4744,8 +4802,8 @@ function renderOnline() {
       facts += sg?.k === 1 ? `<span>♪ <a href="${ngPage(sg.n)}" target="_blank" rel="noopener">Newgrounds #${sg.n}</a> ${SONGS.has(sg.n) ? '✓ on this device' : `<button class="ghost mini" data-oget="${esc(it.key)}">Get song</button>`}</span>` : sg?.k === 2 ? `<span>♪ <a href="${esc(sg.url)}" target="_blank" rel="noopener">SoundCloud</a></span>` : `<span>♪ Track ${sg?.n || 1}</span>`;
     } catch (e) { facts = '<span>Unreadable level</span>'; }
     const own = it.author === NET.uid, key = esc(it.key), liked = mine.has(it.key);
-    return `<div class="row"><div><div class="name">${esc(it.name)}</div><div class="facts"><span>by ${esc(playerName(it.author))}${own ? ' (you)' : ''}</span>${facts}<span>♥ ${it.likes}</span><span>Best ${bests['o:' + it.key] || 0}%</span></div></div>
-      <div class="acts"><button class="primary" data-oplay="${key}">▶ Play</button>${NET.write && !own ? `<button class="ghost" data-olike="${key}" aria-pressed="${liked}">${liked ? '♥ Liked' : '♡ Like'}</button>` : ''}<button class="ghost" data-ocopy="${key}">Copy to my levels</button>${NET.write && (own || NET.owner) ? `<button class="danger" data-odel="${key}">${own ? 'Unpublish' : 'Remove'}</button>` : ''}</div></div>`;
+    return `<div class="row"><div><div class="name">${esc(it.name)}</div><div class="facts"><span>by ${esc(playerName(it.author))}${own ? ' (you)' : ''}</span>${facts}<span>♥ ${it.likes}</span>${rateFacts(it.uuid)}<span>Best ${bests['o:' + it.key] || 0}%</span></div></div>
+      <div class="acts"><button class="primary" data-oplay="${key}">▶ Play</button>${NET.write && !own ? `<button class="ghost" data-olike="${key}" aria-pressed="${liked}">${liked ? '♥ Liked' : '♡ Like'}</button>${XTR.ready && it.uuid ? `<button class="ghost" data-orate="${key}">${XTR.mine.has(it.uuid) ? '★ Rated' : '☆ Rate'}</button>` : ''}` : ''}${NET.owner && XTR.ready && it.uuid && !XTR.list.some(e => e.level_id === it.uuid) ? `<button class="ghost" data-dadd="${key}">+ Demon list</button>` : ''}<button class="ghost" data-ocopy="${key}">Copy to my levels</button>${NET.write && (own || NET.owner) ? `<button class="danger" data-odel="${key}">${own ? 'Unpublish' : 'Remove'}</button>` : ''}</div></div>`;
   }).join('') || `<p class="note">${onSort === 'mine' ? 'You haven\'t uploaded any levels yet.' : q ? 'No levels match that search.' : 'No levels online yet. Be the first: Create → Your levels → Upload.'}</p>`;
 }
 function renderAccount() {
@@ -4827,6 +4885,153 @@ $('acctDecrypt').onclick = async () => {
   renderAccount(); await cloudSave(true);
 };
 
+// ---------- ratings and the demon list (Supabase version only; tables in supabase/ratings-demons.sql) ----------
+const HARD = ['Easy', 'Normal', 'Hard', 'Harder', 'Insane', 'Extreme', 'Demon'];
+const XTR = { ready: false, tried: false, byLevel: new Map(), mine: new Map(), list: [], recs: [], busy: null }; // byLevel: level -> { n, stars, hard } (averages)
+let dlOpen = '', rating = null;
+// shortcut: like the level browser, this reads whole tables (the API caps each at 1000 rows); page them if the game outgrows that.
+const loadExtras = () => XTR.busy ??= (async () => {
+  if (!NET.sb) return;
+  try {
+    const got = await Promise.all([NET.sb.from('ratings').select('user_id,level_id,stars,difficulty'),
+      NET.sb.from('demon_list').select('id,position,main_id,level_id,name,code,author').order('position'), NET.sb.from('records').select('id,entry_id,user_id,run,created_at').order('created_at')]);
+    const err = got.find(q => q.error); if (err) throw err.error;
+    const [rs, ls, cs] = got.map(q => q.data);
+    XTR.byLevel = new Map(); XTR.mine = new Map();
+    for (const q of rs) {
+      const e = XTR.byLevel.get(q.level_id) || { n: 0, s: 0, h: 0 }; e.n++; e.s += q.stars; e.h += q.difficulty; XTR.byLevel.set(q.level_id, e);
+      if (q.user_id === NET.uid) XTR.mine.set(q.level_id, q);
+    }
+    for (const e of XTR.byLevel.values()) { e.stars = e.s / e.n; e.hard = e.h / e.n; }
+    XTR.list = ls.filter(e => e.main_id ? LEVELS.some(l => l.id === e.main_id) : e.code); XTR.recs = cs; XTR.ready = true;
+  } catch (e) { /* offline, or the tables aren't there yet: the game goes on without them */ }
+  XTR.tried = true; renderOnline(); renderDemons();
+})().finally(() => { XTR.busy = null; });
+const rateOf = id => id ? XTR.byLevel.get(id) : null;
+const rateScore = id => { const q = rateOf(id); return q ? (q.s + 6) / (q.n + 2) : 0; }; // as if two people had also given it 3 stars, so one 5-star vote doesn't top the list
+const rateFacts = id => { const q = rateOf(id); return q ? `<span>★ ${q.stars.toFixed(1)} (${q.n})</span><span>${HARD[Math.round(q.hard) - 1]}</span>` : ''; };
+function openRate(it) {
+  if (!it?.uuid || !NET.write || !XTR.ready) return;
+  const old = XTR.mine.get(it.uuid); rating = { id: it.uuid, hard: old?.difficulty || 0, stars: old?.stars || 0 };
+  $('rateName').textContent = it.name; $('rateMsg').textContent = ''; $('rateDel').hidden = !old; drawRate(); $('rateDlg').showModal();
+}
+function drawRate() {
+  if (!$('rateHard').childElementCount) {
+    $('rateHard').innerHTML = HARD.map((h, i) => `<button type="button" data-hard="${i + 1}">${h}</button>`).join('');
+    $('rateStars').innerHTML = [1, 2, 3, 4, 5].map(i => `<button type="button" data-star="${i}" aria-label="${i} star${i > 1 ? 's' : ''}">★</button>`).join('');
+  }
+  for (const b of $('rateHard').children) b.setAttribute('aria-pressed', String(+b.dataset.hard === rating.hard));
+  for (const b of $('rateStars').children) { b.classList.toggle('on', +b.dataset.star <= rating.stars); b.setAttribute('aria-pressed', String(+b.dataset.star === rating.stars)); }
+}
+$('rateDlg').addEventListener('keydown', e => e.stopPropagation());
+$('rateDlg').addEventListener('click', e => { const d = e.target.closest('button')?.dataset; if (d?.hard) { rating.hard = +d.hard; drawRate(); } else if (d?.star) { rating.stars = +d.star; drawRate(); } });
+$('rateCancel').onclick = () => $('rateDlg').close();
+async function sendRate(del) {
+  const t = NET.sb.from('ratings');
+  const q = del ? await t.delete().eq('user_id', NET.uid).eq('level_id', rating.id) : await t.upsert({ user_id: NET.uid, level_id: rating.id, stars: rating.stars, difficulty: rating.hard });
+  if (q.error) { $('rateMsg').textContent = 'That didn\'t save. Check your connection and try again.'; return; }
+  $('rateDlg').close(); toast(del ? 'Rating removed' : 'Rating saved'); loadExtras();
+}
+$('rateSave').onclick = () => { if (!rating.hard || !rating.stars) { $('rateMsg').textContent = 'Pick how hard it is and how many stars it gets.'; return; } sendRate(false); };
+$('rateDel').onclick = () => sendRate(true);
+
+// The runs in the records are other players' input, so a run is played back here, from the level's real start and at normal
+// speed, and only counts if it reaches the end. It takes about as long as a few frames, and each run is only checked once.
+const runStart = () => ({ ...freshState(), y2: VH - VH / 2, ci: 0, cpT: 0, sub: 0, wait: false });
+function readRun(text) {
+  try {
+    const q = typeof text === 'string' ? JSON.parse(text) : text, log = q.log;
+    if (!Array.isArray(log) || log.length > 40000) return null;
+    let at = -1; for (const e of log) { if (!Array.isArray(e) || !Number.isInteger(e[0]) || e[0] < at) return null; at = e[0]; }
+    return log.map(e => [e[0], e[1] ? 1 : 0, e[2] ? 1 : 0]);
+  } catch (e) { return null; }
+}
+function runTicks(code, log) { // how many steps the run takes to finish the level, or 0 if it doesn't
+  if (!log) return 0;
+  const wd = worldFor(code), s = runStart(), max = Math.ceil((duration(wd) * 3 + 30) / STEP); let i = 0, hold = false;
+  for (let n = 0; n < max; n++) {
+    let fresh = false; while (i < log.length && log[i][0] === n) { hold = !!log[i][1]; fresh = fresh || !!log[i][2]; i++; }
+    const res = tick1(wd, s, hold, STEP, null, fresh); if (res === 'win') return n + 1; if (res === 'dead') return 0;
+  }
+  return 0;
+}
+const checked = new Map(); // record id -> whether its run finishes
+const recordOk = q => { let v = checked.get(q.id); if (v === undefined) { const e = XTR.list.find(e => e.id === q.entry_id); v = !!e && runTicks(demonCode(e), readRun(q.run)) > 0; checked.set(q.id, v); } return v; };
+
+const demonCode = e => e.main_id ? LEVELS.find(l => l.id === e.main_id).orig : e.code;
+const demonPoints = i => Math.max(10, Math.round(100 * 0.9 ** i));
+function demonLevel(e) { // the level to play: exactly the listed version, sharing your best with the same level elsewhere
+  if (e.main_id) { const l = LEVELS.find(l => l.id === e.main_id); return l.code === l.orig ? l : { ...l, code: l.orig }; }
+  const it = onlineItems().find(q => q.uuid === e.level_id);
+  return { id: it && it.code === e.code ? 'o:' + it.key : 'd:' + e.id, name: e.name, code: e.code, hue: 200 };
+}
+const demonFor = l => XTR.list.find(e => e.main_id ? e.main_id === l.id && l.code === demonCode(e) : /^[od]:/.test(l.id) && l.code === e.code);
+function renderDemons() {
+  $('mDemons').textContent = XTR.list.length ? `#1 is ${XTR.list[0].name}` : 'The hardest levels, and who beat them';
+  if ($('demons').hidden) return;
+  $('dlCount').textContent = XTR.list.length ? `${XTR.list.length} level${XTR.list.length === 1 ? '' : 's'}` : '';
+  if (!XTR.ready) {
+    $('dlMsg').textContent = XTR.tried || NET.reason ? 'The demon list can\'t be reached right now.' : 'Loading…';
+    $('dlList').innerHTML = ''; $('dlTop').hidden = true; return;
+  }
+  $('dlMsg').textContent = 'The hardest levels, #1 first. Beat one without hacks or practice mode and you can put your run here: the game plays it back to check it, and anyone can watch it.'
+    + (NET.write ? '' : ' You need an account for that (Settings → Account).');
+  const score = new Map();
+  $('dlList').innerHTML = XTR.list.map((e, i) => {
+    const main = e.main_id && LEVELS.find(l => l.id === e.main_id), recs = XTR.recs.filter(q => q.entry_id === e.id), good = recs.filter(recordOk);
+    for (const q of good) score.set(q.user_id, (score.get(q.user_id) || 0) + demonPoints(i));
+    const open = dlOpen === e.id, id = esc(e.id), rows = (NET.owner ? recs : good).map(q => {
+      const fine = recordOk(q);
+      return `<li class="${fine ? '' : 'bad'}"><span>${esc(playerName(q.user_id))}${q.user_id === NET.uid ? ' (you)' : ''}${fine ? '' : ' · this run doesn\'t reach the end'}</span><span>${new Date(q.created_at).toLocaleDateString()}</span>`
+        + `${fine ? `<button class="ghost mini" data-dwatch="${esc(q.id)}">Watch</button>` : ''}${NET.owner || q.user_id === NET.uid ? `<button class="danger mini" data-drdel="${esc(q.id)}">Remove</button>` : ''}</li>`;
+    }).join('');
+    return `<div class="row dl"><span class="no">${i + 1}</span><div><div class="name">${esc(main ? main.name : e.name)}</div><div class="facts"><span>${main ? 'Main level' : 'by ' + esc(playerName(e.author))}</span><span>${demonPoints(i)} points</span><span>Best ${bests[demonLevel(e).id] || 0}%</span></div></div>
+      <div class="acts"><button class="primary" data-dplay="${id}">▶ Play</button><button class="ghost" data-drecs="${id}" aria-expanded="${open}">${good.length ? `Beaten by ${good.length}` : 'Not beaten yet'}</button>${NET.owner
+        ? `<button class="ghost" data-dmove="${id}" data-dir="-1" aria-label="Move up" ${i ? '' : 'disabled'}>▲</button><button class="ghost" data-dmove="${id}" data-dir="1" aria-label="Move down" ${i < XTR.list.length - 1 ? '' : 'disabled'}>▼</button><button class="danger" data-ddel="${id}">Remove</button>` : ''}</div>
+      ${open ? `<ul class="dlrecs">${rows || '<li><span>Nobody yet. Be the first!</span></li>'}</ul>` : ''}</div>`;
+  }).join('') || '<p class="note">The list is empty right now.</p>';
+  const top = [...score].sort((a, b) => b[1] - a[1]).slice(0, 20); $('dlTop').hidden = !top.length;
+  $('dlTopList').innerHTML = top.map(([id, n]) => `<li><span>${esc(playerName(id))}${id === NET.uid ? ' (you)' : ''}</span><b>${n}</b></li>`).join('');
+}
+function playDemon(e) { if (e) play(demonLevel(e), 'demons'); }
+function watchRecord(id) {
+  const q = XTR.recs.find(q => q.id === id), e = q && XTR.list.find(e => e.id === q.entry_id), log = q && readRun(q.run); if (!e || !log) return;
+  cur = demonLevel(e); from = 'demons'; baseHue = cur.hue ?? 200; spIdx = 0; attempt = 1;
+  lastRun = { level: cur.id, start: JSON.stringify(runStart()), log, n: 0, speed: 1, noclip: false, record: true }; watchRun();
+}
+// The completion screen's extra buttons: rate an online level, or put a clean run of a listed level on the demon list.
+function doneExtras() {
+  const it = cur.id.startsWith('o:') ? findOnline(cur.id.slice(2)) : null, e = demonFor(cur);
+  $('doneRate').hidden = !(it?.uuid && XTR.ready && NET.write && it.author !== NET.uid);
+  $('doneRate').textContent = XTR.mine.has(it?.uuid) ? 'Change your rating' : 'Rate this level';
+  $('doneRecord').hidden = !(e && lastRun && !usedHacks && !practice && NET.write && lastRun.speed === 1 && !lastRun.noclip && !XTR.recs.some(q => q.entry_id === e.id && q.user_id === NET.uid));
+  $('doneRecord').disabled = false;
+}
+$('doneRate').onclick = () => openRate(findOnline(cur.id.slice(2)));
+$('doneRecord').onclick = async () => {
+  const e = demonFor(cur); if (!e || !lastRun) return;
+  const run = JSON.stringify({ log: lastRun.log });
+  if (!runTicks(demonCode(e), lastRun.log)) return toast('This run couldn\'t be checked, so it can\'t go on the list.');
+  if (run.length > 200000) return toast('This run has too many clicks to save.');
+  $('doneRecord').disabled = true;
+  const q = await NET.sb.from('records').insert({ entry_id: e.id, run });
+  if (q.error && q.error.code !== '23505') { $('doneRecord').disabled = false; return toast('That didn\'t save. Check your connection and try again.'); } // (23505: it's already there)
+  $('doneRecord').hidden = true; toast('You\'re on the demon list!'); loadExtras();
+};
+// Moderators run the list (the server checks that too).
+async function demonWrite(job) { const errs = (await Promise.all([job].flat())).filter(q => q.error); if (errs.length) toast('The demon list didn\'t change: ' + errs[0].error.message); await XTR.busy; await loadExtras(); }
+function addDemon(it) {
+  if (!it?.uuid) return;
+  demonWrite(NET.sb.from('demon_list').insert({ level_id: it.uuid, name: it.name, code: it.code, author: it.author, position: Math.max(0, ...XTR.list.map(e => e.position)) + 1 }));
+  toast(`"${it.name}" goes at the bottom of the demon list; move it up from there`);
+}
+function moveDemon(id, dir) {
+  const i = XTR.list.findIndex(e => e.id === id), a = XTR.list[i], b = XTR.list[i + dir]; if (!a || !b) return;
+  const t = () => NET.sb.from('demon_list'); demonWrite([t().update({ position: b.position }).eq('id', a.id), t().update({ position: a.position }).eq('id', b.id)]);
+}
+const removeDemon = id => demonWrite(NET.sb.from('demon_list').delete().eq('id', id));
+const removeRecord = id => demonWrite(NET.sb.from('records').delete().eq('id', id));
+
 // ---------- input ----------
 const inGame = () => mode === 'play' || mode === 'dead';
 addEventListener('keydown', e => {
@@ -4844,7 +5049,7 @@ addEventListener('keydown', e => {
   if (mode === 'edit' && !e.target.closest?.('input, textarea')) return editorKey(e);
   if (e.code === 'Escape' && mode === 'menu') { // Esc backs out of any menu screen to home
     const open = document.querySelector('.screen:not([hidden])');
-    if (open && open.id !== 'home' && open.id !== 'done') { e.preventDefault(); return go('home'); }
+    if (open && open.id !== 'home' && open.id !== 'done') { e.preventDefault(); return go(open.id === 'demons' ? 'online' : 'home'); }
   }
   if (!$('levels').hidden && (e.code === 'ArrowDown' || e.code === 'ArrowUp')) {
     e.preventDefault();
