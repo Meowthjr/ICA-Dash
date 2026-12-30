@@ -11,7 +11,8 @@ try { document.documentElement.dataset.theme = JSON.parse(localStorage.getItem('
 <!-- async: the online library downloads alongside the page instead of holding it up; netInit() waits for supaReady -->
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/dist/umd/supabase.min.js" integrity="sha384-EyR2P0dlmjnEGcm9xcjdAn0VedZpRHEwDLP9oSS6wYMvzHBHkUrvgonveazJ/sSx" crossorigin="anonymous" onload="supaDone()" onerror="supaDone()"></script>
 </head>
-<body><title>ICA Dash</title>
+<body>
+<title>ICA Dash</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Space+Mono:wght@400;700&family=Archivo:wght@500;700&display=swap">
@@ -271,6 +272,12 @@ input[type=range] { accent-color: var(--sun); width: min(200px, 45vw); }
 .edpropbody { display: flex; flex-wrap: wrap; gap: 10px; }
 .edpropbody .prop { display: flex; flex-direction: column; gap: 3px; font-size: 11px; letter-spacing: .04em; color: var(--mute, #9aa0b8); }
 .edpropbody .prop input { width: 130px; padding: 7px 9px; }
+.edcols { width: 100%; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; }
+.edcols button, .edcols button:hover { clip-path: none; aspect-ratio: 1; padding: 0; min-height: 34px; background: var(--sw); border-radius: 6px; box-shadow: inset 0 0 0 1px var(--hair); }
+.edcols button:hover { filter: brightness(1.12); }
+.edcols [aria-pressed=true], .edcols [aria-pressed=true]:hover { box-shadow: inset 0 0 0 3px var(--ink), 0 0 0 3px var(--sun); }
+.edpropbody .prop input.edpick { width: 90px; height: 42px; padding: 3px; background: var(--ink-2); border: 0; cursor: pointer; }
+@media (max-width: 640px) { .edcols { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 @media (max-width: 640px) { /* phones: the mode buttons and the toggles become rows above and below the objects */
   .eico { width: 40px; height: 40px; font-size: 17px; }
   .edcount { display: none; }
@@ -909,6 +916,8 @@ const padBox = o => [[o.x + 0.1, o.y + 0.8, o.x + 0.9, o.y + 1], [o.x, o.y + 0.1
 //      k m move (a, b = blocks right, down), r rotate (a degrees, around the group's centre), f fade (a = opacity 0-1),
 //      c colour (a = hue 0-360 for the background and walls)
 //   any object may end in "|g": its group number (1-999) for triggers
+//   blocks, slopes, spikes, saws and text may then end in "#rrggbb": their own colour, set in the editor (o.col). It's only
+//   for looks. Orbs, pads and portals can't have one, since their colour says what they do.
 // Spikes (k) may end in ",1": a small spike. Portals: 'v' with v 2 swaps gravity whichever way it is; 'T' teleport (v 0 the
 // blue entrance, 1 the orange exit: entering moves you up or down to the nearest exit's height).
 const LETTERS = { D: { name: 'D block', col: '#5dffc4' }, J: { name: 'J block', col: '#ffd84a' }, S: { name: 'S block', col: '#ff6b6b' },
@@ -925,7 +934,7 @@ function drawText(g, o, u, a) { return withXf(g, o, u, () => drawText0(g, o, u, 
 function drawText0(g, o, u, a = 1) { // white letters with a dark outline, like GD's text objects
   g.save(); g.globalAlpha *= a; g.font = textFont(0.6 * o.s * u); g.textAlign = 'center'; g.textBaseline = 'middle';
   g.lineJoin = 'round'; g.lineWidth = Math.max(1, 0.08 * o.s * u); g.strokeStyle = '#0c0e1c'; g.strokeText(o.txt, o.x * u, o.y * u);
-  g.fillStyle = '#fff'; g.fillText(o.txt, o.x * u, o.y * u); g.restore();
+  g.fillStyle = o.col || '#fff'; g.fillText(o.txt, o.x * u, o.y * u); g.restore();
 }
 const TRIG = { m: { name: 'Move', col: '#3fd8ff' }, r: { name: 'Rotate', col: '#ffd84a' }, f: { name: 'Fade', col: '#c9cfe8' }, c: { name: 'Colour', col: '#ff6bd6' } };
 function encodeLevel(objs) {
@@ -935,15 +944,16 @@ function encodeLevel(objs) {
     : o.t === 's' ? `s,${n(o.x)},${n(o.y)}` : o.t === 'd' ? `d,${n(o.x)},${n(o.y)},${o.a},${o.f}${o.m ? ',1' : ''}` : o.t === 'k' ? `k,${n(o.x)},${n(o.y)},${o.o}${o.z ? ',1' : ''}`
     : o.t === 'q' ? `q,${n(o.x)},${n(o.y)},${o.c}${o.m ? ',1' : ''}` : o.t === 'j' ? `j,${n(o.x)},${n(o.y)},${o.o},${o.c}`
     : o.t === 'c' || o.t === 'h' ? `${o.t},${n(o.x)},${n(o.y)}` : o.t === 'x' ? `x,${n(o.x)},${n(o.y)},${o.k},${o.g},${n(o.dur)},${n(o.a)},${n(o.b || 0)}`
-    : o.t === 'L' ? `L,${n(o.x)},${n(o.y)},${o.k}` : o.t === 'a' ? `a,${n(o.x)},${n(o.y)},${n(o.s)},${encodeURIComponent(o.txt)}` : o.t === 'P' ? `P,${n(o.x)},${n(o.y)},${o.sp},${o.m},${o.f}` : o.t === 'M' ? (o.k === 2 ? `M,2,${encodeURIComponent(o.url || '')},${n(o.off || 0)}` : `M,${o.k},${o.n},${n(o.off || 0)}`) : `p,${n(o.x)},${n(o.y)},${n(o.h)},${o.k},${o.v}`) + (XF_T.includes(o.t) && xfd(o) ? `@${n(o.ra || 0)},${n(o.sc || 1)}` : '') + (o.g && o.t !== 'x' ? '|' + o.g : '')).join(';');
+    : o.t === 'L' ? `L,${n(o.x)},${n(o.y)},${o.k}` : o.t === 'a' ? `a,${n(o.x)},${n(o.y)},${n(o.s)},${encodeURIComponent(o.txt)}` : o.t === 'P' ? `P,${n(o.x)},${n(o.y)},${o.sp},${o.m},${o.f}` : o.t === 'M' ? (o.k === 2 ? `M,2,${encodeURIComponent(o.url || '')},${n(o.off || 0)}` : `M,${o.k},${o.n},${n(o.off || 0)}`) : `p,${n(o.x)},${n(o.y)},${n(o.h)},${o.k},${o.v}`) + (XF_T.includes(o.t) && xfd(o) ? `@${n(o.ra || 0)},${n(o.sc || 1)}` : '') + (o.g && o.t !== 'x' ? '|' + o.g : '') + (o.col && COL_T.includes(o.t) ? o.col : '')).join(';');
 }
 // Pasted codes are untrusted: every field is checked, sizes are capped, and anything malformed is skipped.
 function decodeLevel(code) {
   const objs = [], num = s => { const v = Number(s); return Number.isFinite(v) ? v : NaN; };
   const okPos = (x, y) => Math.abs(x) <= 1e5 && y >= -60 && y <= 30;
   const grp = s => { const g = Math.round(num(s)); return g >= 1 && g <= 999 ? g : 0; };
-  for (const whole of String(code).trim().split(';').slice(1)) {
+  for (const full of String(code).trim().split(';').slice(1)) {
     if (objs.length >= 20000) break; // keeps a huge pasted code from freezing the page
+    const cm = /#([0-9a-f]{6})$/i.exec(full.trim()), whole = cm ? full.trim().slice(0, -7) : full; // its own colour (text is URI-encoded, so a # in it can't be mistaken for one)
     const [part0, gs] = whole.split('|'), [part, xs] = part0.split('@'), before = objs.length;
     const f = part.trim().split(','), t = f[0], [a, b, c, d] = f.slice(1, 5).map(num);
     if (t === 'x') { // trigger: x, y, kind, target group, duration, a, b
@@ -978,6 +988,7 @@ function decodeLevel(code) {
       objs.push({ t, x: a, y: b, h: c, k: f[4], v: f[4] === 'S' ? Math.min(4, Math.max(0, v)) : (f[4] === 'v' || f[4] === 'g') && v === 2 ? 2 : f[4] === 'g' && (v === 3 || v === 4) ? v : v ? 1 : 0 });
     }
     if (objs.length > before && grp(gs)) objs[objs.length - 1].g = grp(gs);
+    if (objs.length > before && cm && COL_T.includes(objs[objs.length - 1].t)) objs[objs.length - 1].col = '#' + cm[1].toLowerCase();
     if (objs.length > before && xs && XF_T.includes(objs[objs.length - 1].t)) { // turned / sized: "@angle,size"
       const o = objs[objs.length - 1], [ra, sc] = xs.split(',').map(num);
       if (Number.isFinite(ra) && ra) o.ra = ((ra % 360) + 540) % 360 - 180 || undefined;
@@ -1078,7 +1089,7 @@ function solidPoly(o) {
   return P.filter((_, i) => i !== skip).map(([x, y]) => xPt(o, x, y));
 }
 function solidPieces(o) {
-  const P = solidPoly(o), n = P.length, out = [], extra = { src: o, ...(o.d ? { d: 1 } : {}), ...(o.g ? { g: o.g } : {}) };
+  const P = solidPoly(o), n = P.length, out = [], extra = { src: o, ...(o.col ? { col: o.col } : {}), ...(o.d ? { d: 1 } : {}), ...(o.g ? { g: o.g } : {}) };
   const span = x => { // top and bottom of the shape at x
     let lo = Infinity, hi = -Infinity;
     for (let i = 0; i < n; i++) {
@@ -1176,6 +1187,7 @@ const spikeBox = o => {
 // Spikes, saws, orbs, pads, coins, portals, checkpoints and text take them, and their hitboxes turn and size with them
 // (tested as turned boxes, like GD's rotated hitboxes). Blocks and slopes size by their width and height and turn in quarters.
 const XF_T = 'kjpqcsdahrt'; // (blocks and slopes take a turn; they size by width and height)
+const COL_T = 'rtksa'; // what can have its own colour: blocks, slopes, spikes, saws, text
 const SC_T = 'kjpqcsdh'; // what the Size box sets: spikes, pads, portals, orbs, coins, saws, dash orbs, checkpoints (text has its own size)
 const xfd = o => !!(o.ra || (o.sc && o.sc !== 1));
 function xCentre(o) { return 'kjLP'.includes(o.t) ? [o.x + 0.5, o.y + 0.5] : o.t === 'p' ? [o.x, o.y + o.h / 2] : o.t === 'r' || o.t === 't' ? [o.x + o.w / 2, o.y + o.h / 2] : [o.x, o.y]; }
@@ -3106,6 +3118,11 @@ function tileObjs(wd, x0, x1, y0, y1, spikes, skipFade) {
   }
   return out;
 }
+// Solids or spikes with their own colour, by colour (always in the same order, so neighbouring tiles match where they overlap)
+function byColour(list) {
+  const m = new Map(); for (const o of list) if (o.col) { const a = m.get(o.col); if (a) a.push(o); else m.set(o.col, [o]); }
+  return [...m].sort((a, b) => a[0] < b[0] ? -1 : 1);
+}
 // Solids, merged so only their outside edge glows, with the block grid inside; also D block edges and (editor) each piece's outline.
 function paintWalls(g, solids, hue, layout, ed, z, x0, x1, y0, y1) {
   if (!solids.length) return false;
@@ -3123,6 +3140,17 @@ function paintWalls(g, solids, hue, layout, ed, z, x0, x1, y0, y1) {
     for (let y = Math.floor(y0 / B) * B - B; y < y1 + B; y += B) { g.moveTo(x0 - B, y); g.lineTo(x1 + B, y); }
     g.strokeStyle = `hsla(${hue},90%,65%,.28)`; g.lineWidth = 2; g.stroke(); g.restore();
   }
+  if (!layout) for (const [col, list] of byColour(solids)) { // recoloured pieces, over the wall colour, with the same grid in see-through white
+    g.save(); g.beginPath(); for (const o of list) addSolid(g, o, B);
+    g.fillStyle = col; g.fill(); g.lineWidth = 1; g.strokeStyle = col; g.stroke(); // (the thin stroke closes the seams between neighbours)
+    if (!lowDetail) {
+      g.clip(); g.beginPath();
+      for (let x = Math.floor(x0 / B) * B; x < x1 + B; x += B) { g.moveTo(x, y0 - B); g.lineTo(x, y1 + B); }
+      for (let y = Math.floor(y0 / B) * B - B; y < y1 + B; y += B) { g.moveTo(x0 - B, y); g.lineTo(x1 + B, y); }
+      g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = 2; g.stroke();
+    }
+    g.restore();
+  }
   const dSolids = solids.filter(o => o.d); // D blocks: a mint edge so players can tell which walls they can slide on
   if (dSolids.length) { g.beginPath(); for (const o of dSolids) addSolid(g, o, B); if (layout) { g.strokeStyle = D_COL; g.lineWidth = 3; g.stroke(); } else glowStroke(g, D_COL, D_COL, 4); }
   if (ed) { // in the editor every object shows its own outline so you can see the pieces
@@ -3137,7 +3165,10 @@ function paintSpikes(g, spikes, hue, layout) {
   g.beginPath(); for (const k of spikes) spikePath(g, k, B);
   g.lineJoin = 'round';
   if (layout) { g.fillStyle = wallCol; g.fill(); g.strokeStyle = '#c9cfe8'; g.lineWidth = 3; g.stroke(); }
-  else { glowStroke(g, '#fff', `hsl(${hue},100%,65%)`, 4); g.fillStyle = wallCol; g.fill(); }
+  else {
+    glowStroke(g, '#fff', `hsl(${hue},100%,65%)`, 4); g.fillStyle = wallCol; g.fill();
+    for (const [col, list] of byColour(spikes)) { g.beginPath(); for (const k of list) spikePath(g, k, B); g.fillStyle = col; g.fill(); }
+  }
   return true;
 }
 // The editor's build grid, brighter every 5 blocks, the shade under the ground and the ground line.
@@ -3272,7 +3303,7 @@ function draw(t, dt, budget = 2) { // budget: ms it may spend painting tiles ahe
   drawTiles(LAYERS.spikes, tileKey, layout ? 0 : hq, kd, tX, tY, (g, a, b, c, d) => paintSpikes(g, tileObjs(world, a, b, c, d, true, inGame), hq, layout), spawnFrame);
   if (inGame && world.fadeG.size) paintSpikes(ctx, spikes.filter(isFade), hue, layout);
   const drawSaw = s => {
-    sawPath(ctx, s.x * B, s.y * B, SAW_R * B * (s.sc || 1), t); ctx.fillStyle = '#ffd23f'; ctx.fill(); ctx.strokeStyle = '#ff9f43'; ctx.lineWidth = 3; ctx.stroke();
+    sawPath(ctx, s.x * B, s.y * B, SAW_R * B * (s.sc || 1), t); ctx.fillStyle = s.col || '#ffd23f'; ctx.fill(); ctx.strokeStyle = s.col ? 'rgba(255,255,255,.7)' : '#ff9f43'; ctx.lineWidth = 3; ctx.stroke();
     ctx.fillStyle = wallCol; ctx.beginPath(); ctx.arc(s.x * B, s.y * B, SAW_R * B * 0.25 * (s.sc || 1), 0, 7); ctx.fill();
   };
   for (const s of saws) drawSaw(s);
@@ -3283,7 +3314,7 @@ function draw(t, dt, budget = 2) { // budget: ms it may spend painting tiles ahe
     else {
       ctx.beginPath(); if (o.t === 'k') spikePath(ctx, o, B); else addSolid(ctx, o, B);
       if (layout) { ctx.fillStyle = wallCol; ctx.fill(); ctx.strokeStyle = '#c9cfe8'; ctx.lineWidth = 3; ctx.stroke(); }
-      else { glowStroke(ctx, o.d ? D_COL : '#fff', o.d ? D_COL : `hsl(${hue},100%,65%)`, 4); ctx.globalAlpha = a; ctx.fillStyle = wallCol; ctx.fill(); }
+      else { glowStroke(ctx, o.d ? D_COL : '#fff', o.d ? D_COL : `hsl(${hue},100%,65%)`, 4); ctx.globalAlpha = a; ctx.fillStyle = o.col || wallCol; ctx.fill(); }
     }
     ctx.globalAlpha = 1;
   }
@@ -3697,7 +3728,7 @@ function edTileSigs() {
   const movingG = new Set(world.trig.filter(o => o.k === 'm' || o.k === 'r').map(o => o.g)), m = new Map();
   for (const o of edObjs) {
     if (o.t !== 'r' && o.t !== 't' && o.t !== 'k') continue;
-    const k = [o.t, o.x, o.y, o.w, o.h, o.o, o.ra, o.sc, o.d, o.z, o.g && movingG.has(o.g) ? 'm' : ''].join();
+    const k = [o.t, o.x, o.y, o.w, o.h, o.o, o.ra, o.sc, o.d, o.z, o.col, o.g && movingG.has(o.g) ? 'm' : ''].join();
     const e = m.get(k); if (e) { e[0]++; continue; }
     const [cx, cy, hw, hh] = centreOf(o), r = Math.max(hw, hh) * (o.sc || 1) * 1.5 + 0.5; // generous: turned shapes and the glow
     m.set(k, [1, cx - r, cy - r, cx + r, cy + r]);
@@ -3871,7 +3902,7 @@ function renderPane() {
   $('edDots').innerHTML = pages > 1 ? Array.from({ length: pages }, (_, i) => `<i class="${i === edPage ? 'on' : ''}"></i>`).join('') : '';
   // GD's buttons down the right while something is selected (or something is copied)
   const one = n === 1 ? [...sel][0] : null, special = one && (one.t === 'x' || one.t === 'a' || one.t === 'P');
-  $('edQuick').innerHTML = n || edClip ? [['copy', 'Copy', !n], ['paste', 'Paste', !edClip], ['dupe', 'Copy + Paste', !n], ['group', 'Edit Group', !n],
+  $('edQuick').innerHTML = n || edClip ? [['copy', 'Copy', !n], ['paste', 'Paste', !edClip], ['dupe', 'Copy + Paste', !n], ['group', 'Edit Group', !n], ['colour', 'Colour', ![...sel].some(o => COL_T.includes(o.t))],
     ['special', 'Edit Special', !special], ['none', 'Deselect', !n]].map(([a, txt, dis]) => `<button data-q="${a}" ${dis ? 'disabled' : ''}>${txt}</button>`).join('') : '';
   $('edHelp').textContent = HELP[edTool] + ' · ' + HELP.all;
   if (!$('edProps').hidden) renderProps();
@@ -3883,6 +3914,15 @@ function propFields(kind = 'group') {
   const field = (prop, label, val, step = 'any') => `<label class="prop"><span>${label}</span><input class="field" type="number" step="${step}" data-prop="${prop}" value="${val}"></label>`;
   const trig = objs.length === 1 && objs[0].t === 'x' ? objs[0] : null, plain = objs.filter(o => o.t !== 'x');
   let html = '';
+  if (kind === 'colour') {
+    const can = objs.filter(o => COL_T.includes(o.t)), cs = new Set(can.map(o => o.col || ''));
+    if (!can.length) return '<p class="note">Orbs, pads and portals keep their colours, because the colour says what they do. Blocks, slopes, spikes, saws and text can be recoloured.</p>';
+    const now = cs.size === 1 ? [...cs][0] : null; // null: they differ
+    return `<div class="edcols">${ED_COLS.map(c => `<button data-col="${c}" style="--sw:${c}" aria-label="Colour ${c}" aria-pressed="${now === c}"></button>`).join('')}</div>`
+      + `<label class="prop"><span>Your own colour</span><input type="color" class="edpick" data-prop="col" value="${now || '#ff4f79'}"></label>`
+      + `<button class="ghost" data-col="" ${can.some(o => o.col) ? '' : 'disabled'}>Reset colour</button>`
+      + `<p class="note" style="width:100%">${can.length === objs.length ? 'A recoloured object keeps its colour when a colour trigger changes the level.' : `${can.length} of ${objs.length} selected objects can be recoloured. Orbs, pads and portals keep their colours, because the colour says what they do.`}</p>`;
+  }
   if (kind === 'group') {
     if (!plain.length) return '<p class="note">Triggers act on a group; set it in Edit Special.</p>';
     const gs = new Set(plain.map(o => o.g || '')), sized = plain.filter(o => SC_T.includes(o.t)), scs = new Set(sized.map(o => o.sc || 1));
@@ -3905,6 +3945,7 @@ function propFields(kind = 'group') {
 }
 $('edPropBody').addEventListener('change', e => {
   const inp = e.target.closest('[data-prop]'); if (!inp) return;
+  if (inp.dataset.prop === 'col') return setColour(inp.value);
   const prop = inp.dataset.prop, raw = inp.value.trim(), v = Number(raw), before = JSON.stringify(edObjs), objs = [...sel];
   if (prop.startsWith('sp_')) {
     const o = objs[0]; if (!o || o.t !== 'P') return renderPane();
@@ -3929,10 +3970,21 @@ $('edPropBody').addEventListener('change', e => {
   }
   commit(before); edChanged(); renderPane();
 });
+// The Colour window: 18 ready-made colours, any other from the browser's picker, or none ('') for the level's own colour.
+const ED_COLS = ['#e3000b', '#ff4f79', '#ff6bd6', '#d36bff', '#7a3cff', '#2340ff', '#3f8cff', '#3fd8ff', '#1fb8a6',
+  '#1f9d55', '#4dff9a', '#b8ff3f', '#ffd23f', '#ff9f43', '#8a4b22', '#ffffff', '#8a97b8', '#0c0e1c'];
+function setColour(col) {
+  const can = [...sel].filter(o => COL_T.includes(o.t)); if (!can.length || (col && !/^#[0-9a-f]{6}$/i.test(col))) return;
+  const before = JSON.stringify(edObjs);
+  for (const o of can) if (col) o.col = col.toLowerCase(); else delete o.col;
+  if (JSON.stringify(edObjs) === before) return;
+  commit(before); edChanged(); renderPane();
+}
+$('edPropBody').addEventListener('click', e => { const b = e.target.closest('[data-col]'); if (b && !b.disabled) setColour(b.dataset.col); });
 let propKind = 'group';
 function renderProps() {
   const objs = [...sel]; if (!objs.length) { $('edProps').hidden = true; return; }
-  $('edPropsTitle').textContent = propKind === 'special' ? (objs[0].t === 'x' ? TRIG[objs[0].k].name + ' trigger' : objs[0].t === 'P' ? 'Start position' : 'Text') : `Edit Group · ${objs.length} object${objs.length === 1 ? '' : 's'}`;
+  $('edPropsTitle').textContent = propKind === 'colour' ? `Colour · ${objs.length} object${objs.length === 1 ? '' : 's'}` : propKind === 'special' ? (objs[0].t === 'x' ? TRIG[objs[0].k].name + ' trigger' : objs[0].t === 'P' ? 'Start position' : 'Text') : `Edit Group · ${objs.length} object${objs.length === 1 ? '' : 's'}`;
   $('edPropBody').innerHTML = propFields(propKind);
 }
 function openProps(kind) { propKind = kind; $('edMenu').hidden = true; $('sharePop').hidden = true; $('edProps').hidden = false; renderProps(); }
@@ -4379,7 +4431,7 @@ $('edFree').onclick = toggleFree;
 $('edCats').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (!b) return; edCat = +b.dataset.cat; edPage = 0; renderPane(); });
 $('edQuick').addEventListener('click', e => {
   const b = e.target.closest('[data-q]'); if (!b || b.disabled) return; const q = b.dataset.q;
-  if (q === 'group' || q === 'special') openProps(q); else edAction(q);
+  if (q === 'group' || q === 'special' || q === 'colour') openProps(q); else edAction(q);
 });
 addEventListener('resize', () => { if (mode === 'edit') renderPane(); });
 $('edShare').onclick = () => { $('code').value = encodeLevel(edObjs); $('codeMsg').textContent = ''; $('edMenu').hidden = true; $('sharePop').hidden = false; };
@@ -4930,7 +4982,7 @@ const TOURS = {
     { target: '.edtabs [data-tool=build]', title: 'Build', text: 'Pick an object below, then click the grid to place it. Drag the empty grid to look around. Shortcut: 1.' },
     { target: '#edCats', title: 'Object tabs', text: 'Blocks, gameplay objects (portals, orbs and pads) and more. F1 and F2 switch tabs.' },
     { target: '#edPane', title: 'Objects', text: 'Click one to build with it; the arrows turn the page. What you place stays selected: Q / E turn it and W A S D move it.' },
-    { target: '.edtabs [data-tool=edit]', title: 'Edit', text: 'Click an object to select it, Shift+click to add more. W A S D move, Q / E turn, Ctrl+C / Ctrl+V copy and paste. Shortcut: 2.' },
+    { target: '.edtabs [data-tool=edit]', title: 'Edit', text: 'Click an object to select it, Shift+click to add more. W A S D move, Q / E turn, Ctrl+C / Ctrl+V copy and paste. Colour, on the right, recolours what is selected. Shortcut: 2.' },
     { target: '.edtabs [data-tool=delete]', title: 'Delete', text: 'Click objects to remove them. Shortcut: 3.' },
     { target: '.edside', title: 'Swipe, free move and grid', text: 'Swipe (or hold Shift) paints, deletes or selects as you drag. Free move lets you drag selected objects. Grid sets the snap size.' },
     { target: () => $('edUndo').parentElement, title: 'Undo and redo', text: 'Undo (Ctrl+Z), redo (Ctrl+Shift+Z) and delete what is selected.' },
