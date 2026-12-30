@@ -358,7 +358,7 @@ input:focus-visible + .tog, input:focus-visible + .hchk { outline: 3px solid var
 #exitBtn .ic { stroke-width: 3.4; }
 .prog { display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 700; }
 .prog #pct { min-width: 3.1ch; }
-.track { flex: 1; height: 8px; border-radius: 4px; background: rgba(16, 17, 17, .72); box-shadow: 0 0 0 1.5px #ffffff2e; position: relative; }
+.track { contain: layout style; flex: 1; height: 8px; border-radius: 4px; background: rgba(16, 17, 17, .72); box-shadow: 0 0 0 1.5px #ffffff2e; position: relative; }
 .track i { display: block; height: 100%; border-radius: 4px; background: #e3000b; }
 :root[data-theme="classic"] .track i { background: #ffcc1a; }
 #hud.practice .track i { background: #37d67a; }
@@ -1224,8 +1224,11 @@ function textBox(o) { // centre and half-size in blocks
   measureCtx.font = textFont(100); const w = measureCtx.measureText(o.txt || ' ').width / 100 * 0.6 * o.s;
   return [o.x, o.y, Math.max(0.2, w / 2 + 0.1), 0.35 * o.s + 0.1];
 }
+const textBoxes = new WeakMap(); // (measuring text is slow; in play it never changes)
+function boxOfText(o) { let q = textBoxes.get(o); if (!q || q[4] !== fontEpoch) textBoxes.set(o, q = [...textBox(o), fontEpoch]); return q; }
 function drawText(g, o, u, a) { return withXf(g, o, u, () => drawText0(g, o, u, a)); }
 function drawText0(g, o, u, a = 1) { // white letters with a dark outline, like GD's text objects
+  if (g.gl) { const [, , hw, hh] = boxOfText(o), m = 0.1 * o.s; return g.sprite(['txt', fontEpoch, o.s, o.col, o.txt].join('|'), [-(hw + m) * u, -(hh + m) * u, (hw + m) * u, (hh + m) * u], q => drawText0(q, { ...o, x: 0, y: 0 }, u), o.x * u, o.y * u, 0, 1, 1, a); }
   g.save(); g.globalAlpha *= a; g.font = textFont(0.6 * o.s * u); g.textAlign = 'center'; g.textBaseline = 'middle';
   g.lineJoin = 'round'; g.lineWidth = Math.max(1, 0.08 * o.s * u); g.strokeStyle = '#0c0e1c'; g.strokeText(o.txt, o.x * u, o.y * u);
   g.fillStyle = o.col || '#fff'; g.fillText(o.txt, o.x * u, o.y * u); g.restore();
@@ -1651,11 +1654,27 @@ function duration(wd) {
 console.assert(LEVELS.every(l => offscreen(parse(l.code)) < 0), 'a main level leaves the screen');
 
 const $ = id => document.getElementById(id);
-let cv = $('c'), ctx = cv.getContext('2d', { alpha: false });
+// The game's canvas. While you play (and in the menus' live levels) the graphics card draws it (makeGL, further down); the editor uses the 2D
+// canvas, and so does everything in a browser that can't do the first. A canvas can only ever be one of the two, so there's one of each.
+let cv = $('c'), ctx, spare = null; // spare: the other canvas and its context, once it has been needed
+// Straight to the screen (the Low latency setting) by default where that was measured to be much faster: a Linux desktop (110 -> 160 frames a
+// second next to a Discord stream). v 2: saved since that's the default.
+const DIRECT = /Linux/.test(navigator.userAgent) && !/Android|CrOS/.test(navigator.userAgent);
+const direct = g => g?.v === 2 ? !!g.lat : DIRECT || !!g?.lat;
+function openCanvas(c, want2d, lowLatency) {
+  const x = want2d ? null : makeGL(c, lowLatency); if (x) { c.addEventListener('webglcontextlost', e => { e.preventDefault(); if (c === cv || c === spare?.[0]) setTimeout(() => makeCanvas(gfx.lat), 200); }); return [c, x]; } // (the graphics driver restarted: start over)
+  lowLatency &&= !DIRECT; let y = c.getContext('2d', { alpha: false, desynchronized: lowLatency }); if (!y) { const n = c.cloneNode(false); c.replaceWith(n); c = n; y = c.getContext('2d', { alpha: false, desynchronized: lowLatency }); }
+  return [c, y];
+}
+[cv, ctx] = openCanvas(cv, false, (() => { try { return direct(JSON.parse(localStorage.getItem('zd-gfx'))); } catch (e) { return DIRECT; } })());
+function useCanvas(want2d) { // called by draw(): the right one for what's on screen
+  if (!want2d === !!ctx.gl || (!want2d && !spare)) return; // (no spare then: this browser only has the 2D one)
+  if (!spare) { spare = openCanvas(cv.cloneNode(false), true, gfx.lat); bindCanvas(spare[0]); }
+  const was = [cv, ctx]; cv.replaceWith(spare[0]); [cv, ctx] = spare; spare = was; resize();
+}
 // Canvas context options are fixed once created, so switching low-latency mode means swapping in a fresh canvas.
 function makeCanvas(lowLatency) {
-  const fresh = cv.cloneNode(false); cv.replaceWith(fresh); cv = fresh;
-  ctx = cv.getContext('2d', { alpha: false, desynchronized: lowLatency }); bindCanvas(cv); resize();
+  const fresh = cv.cloneNode(false); cv.replaceWith(fresh); spare = null; [cv, ctx] = openCanvas(fresh, false, lowLatency); bindCanvas(cv); resize(); // (the editor swaps to its own by itself)
 }
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc = s => String(s).replace(/[&<>"']/g, ch => '&#' + ch.charCodeAt(0) + ';');
@@ -1671,7 +1690,7 @@ const NET = { ready: false, write: false, reason: '', db: null, uid: null, owner
 // Graphics settings. Low detail: 0.75x resolution, no glow, flat background, no grid inside walls. Low latency: the canvas
 // is shown straight away instead of waiting for the browser's compositor (a frame less of input delay, but frames can
 // arrive unevenly and stutter, or tear, so it's off unless chosen).
-const gfx = { low: false, lat: false, ahead: true, ...store.get('zd-gfx', {}) };
+const gfx = { low: false, ahead: true, ...store.get('zd-gfx', {}), lat: direct(store.get('zd-gfx', null)), v: 2 };
 let lowDetail = gfx.low;
 let W, H, S, dpr;
 function resize() {
@@ -1800,13 +1819,13 @@ if (!shapeOpen(icon.shape)) icon.shape = 0;
 if (!colorOpen(icon.c1)) icon.c1 = 9;
 if (!colorOpen(icon.c2)) icon.c2 = 11;
 const customImg = new Image(); // player's uploaded icon, stored as a small PNG data URL
-customImg.onload = () => { renderHome(); if (!$('icons').hidden) renderIcons(); };
+customImg.onload = () => { artEpoch++; renderHome(); if (!$('icons').hidden) renderIcons(); };
 if (icon.custom) customImg.src = icon.custom;
 const cubeImg = new Image(); // player's uploaded cube picture, same format
-cubeImg.onload = customImg.onload;
+cubeImg.onload = () => { artEpoch++; renderHome(); if (!$('icons').hidden) renderIcons(); };
 if (icon.cubeCustom) cubeImg.src = icon.cubeCustom;
 const shipImg = new Image(); // player's uploaded ship picture
-shipImg.onload = customImg.onload;
+shipImg.onload = cubeImg.onload;
 if (icon.shipCustom) shipImg.src = icon.shipCustom;
 let shipTintCache = { key: '', cv: null };
 // The ship picture in the player's colours: near-black stays, near-white becomes the second colour, grey becomes the main
@@ -1859,6 +1878,7 @@ let practice = false, autoCp = store.get('zd-autocp', true), pbests = store.get(
 // so 52 x 42 here. The default shape is 22 x 18 with its outline, so the wave draws at 2.3x.
 const WAVE_S = 2.3;
 function drawIcon(g, x, y, a, s, ic) {
+  if (g.gl) return g.sprite('wave|' + icKey(ic), 17, q => drawIcon(q, 0, 0, 0, 1, ic), x, y, a, s, s);
   if (ic.useCustom && customImg.naturalWidth) { // same footprint as the built-in shapes (about 22.6 units across)
     const k = 22.6 * s / Math.max(customImg.naturalWidth, customImg.naturalHeight), w = customImg.naturalWidth * k, h = customImg.naturalHeight * k;
     g.save(); g.translate(x, y); g.rotate(a); g.drawImage(customImg, -w / 2, -h / 2, w, h); g.restore(); return;
@@ -3133,6 +3153,7 @@ function sawPath(g, x, y, r, t) {
   for (let i = 0; i < 24; i++) { const a = t * 6 + i * Math.PI / 12, rr = i % 2 ? r * 0.78 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
   g.closePath();
 }
+function sawArt(g, x, y, r, t, col) { sawPath(g, x, y, r, t); g.fillStyle = col || '#ffd23f'; g.fill(); g.strokeStyle = col ? 'rgba(255,255,255,.7)' : '#ff9f43'; g.lineWidth = 3; g.stroke(); }
 function triPath(g, o, u) { // the box corner opposite the right angle is left out
   const x = o.x * u, y = o.y * u, w = o.w * u, h = o.h * u, P = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], skip = [1, 0, 3, 2][o.o];
   let first = true;
@@ -3191,6 +3212,7 @@ function drawShipPic(g, h, ic) {
   g.restore();
 }
 function drawShip(g, x, y, a, s, ic, flip) {
+  if (g.gl) return g.sprite('ship|' + icKey(ic), shipReach(ic), q => drawShip(q, 0, 0, 0, 1, ic, false), x, y, a, s, flip ? -s : s);
   const h = CUBE_H * s, c1 = COLORS[ic.c1], c2 = COLORS[ic.c2];
   g.save(); g.translate(x, y); g.rotate(a); if (flip) g.scale(1, -1);
   // GD's proportions inside the 1-block hitbox: a big ship (up to 1.4 blocks long, 0.6 tall) on the box's bottom, and a
@@ -3218,6 +3240,7 @@ function drawShip(g, x, y, a, s, ic, flip) {
 const CUBE_ADJ = { s: 1, x: 1, y: 1, ox: 0, oy: 0 }; // custom cube picture: size, width, height, move right, move down (in cube sizes)
 // The UFO, after GD's: your cube riding in a glass dome on a saucer in your colours, level as it flies (it doesn't turn).
 function drawUfo(g, x, y, s, ic, flip) {
+  if (g.gl) return g.sprite('ufo|' + icKey(ic), Math.max(CUBE_H * 1.4, cubeReach(ic) * 0.56 + CUBE_H * 0.12), q => drawUfo(q, 0, 0, 1, ic, false), x, y, 0, s, flip ? -s : s);
   const u = CUBE_H * s, c1 = COLORS[ic.c1], c2 = COLORS[ic.c2], ink = '#0c0e1c';
   g.save(); g.translate(x, y); if (flip) g.scale(1, -1);
   g.beginPath(); g.arc(0, u * 0.2, u * 0.74, Math.PI, 0); g.closePath(); g.fillStyle = "rgba(190,235,255,.28)"; g.fill(); // the dome's glass
@@ -3234,6 +3257,7 @@ function drawUfo(g, x, y, s, ic, flip) {
   g.restore();
 }
 function drawCube(g, x, y, a, s, ic) {
+  if (g.gl) return g.sprite('cube|' + icKey(ic), cubeReach(ic), q => drawCube(q, 0, 0, 0, 1, ic), x, y, a, s, s);
   const h = CUBE_H * s;
   g.save(); g.translate(x, y); g.rotate(a);
   if (ic.useCubeCustom && cubeImg.naturalWidth) { // fitted by its longest side, then the player's own size, stretch and position
@@ -3251,6 +3275,7 @@ function drawCube(g, x, y, a, s, ic) {
 // The ball, in the icon's colours: a dark-outlined disc of colour 1, an inner disc of colour 2 crossed by four spokes so you
 // can see it roll, and a hub. Its size is the cube's box (one block; mini 0.6), which is also its hitbox.
 function drawBall(g, x, y, a, s, ic) {
+  if (g.gl) return g.sprite('ball|' + icKey(ic), CUBE_H + 2, q => drawBall(q, 0, 0, 0, 1, ic), x, y, a, s, s);
   const r = CUBE_H * s, ink = '#0c0e1c', c1 = COLORS[ic.c1], c2 = COLORS[ic.c2] === ink || ic.c2 === 11 ? '#ffffff' : COLORS[ic.c2];
   g.save(); g.translate(x, y); g.rotate(a);
   g.fillStyle = ink; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill();
@@ -3425,12 +3450,13 @@ function drawTexPortal(g, o, u, sp, part) {
 }
 function drawPortal0(g, o, u, label, part) {
   const col = PORTAL_COL[o.k][o.v] || '#ffffff', cx = o.x * u, top = o.y * u, hh = o.h * u, cy = top + hh / 2, tt = performance.now() / 1000;
-  const m = g.getTransform(), sc = Math.hypot(m.a, m.b) || 1;
+  const m = g.gl ? null : g.getTransform(), sc = m && Math.hypot(m.a, m.b) || 1;
   const blit = c => { const [L, R, T, Bt] = c.box; g.drawImage(c, cx - L * u, top - T * u, (L + R) * u, (o.h + T + Bt) * u); };
   g.save();
   if (o.k === 'S') {
     if (part !== 'front') {
-      blit(portalSprite(o, u, sc, 'S'));
+      if (g.gl) { const [L, R, T, Bt] = PORTAL_BOX.S; g.sprite(['spd', o.v, o.h].join('|'), [-L * u, -T * u, R * u, hh + Bt * u], c => { c.lineJoin = c.lineCap = 'round'; paintSpeed(c, o, u); }, cx, top); }
+      else blit(portalSprite(o, u, sc, 'S'));
       const n = o.v === 0 ? 1 : o.v, dir = o.v === 0 ? -1 : 1, ch = Math.min(hh, u * 1.9) / 2, cw = ch * 0.78, gap = cw * 0.62;
       g.strokeStyle = mixHex(col, 255, 0.55); g.lineWidth = Math.max(1, u * 0.04); g.lineCap = 'round';
       for (let i = 0; i < 6; i++) { // speed streaks running the way it sends you
@@ -3442,7 +3468,11 @@ function drawPortal0(g, o, u, label, part) {
     }
   } else {
     const tex = portalTex(o); // the texture sheet once it has loaded; the drawn portal until then
-    if (tex) drawTexPortal(g, o, u, tex, part);
+    if (g.gl) {
+      const [L, R, T, Bt] = PORTAL_BOX.ring, q = tex ? hh / tex[4] : 0, box = tex ? [-tex[5] * q, 0, (tex[3] - tex[5]) * q, hh] : [-L * u, -T * u, R * u, hh + Bt * u];
+      if (part !== 'front' || !tex || tex[6]) g.sprite(['por', o.k, o.v, o.h, part, !!tex].join('|'), box, c => drawPortal0(c, { ...o, x: 0, y: 0 }, u, false, part), cx, top);
+    }
+    else if (tex) drawTexPortal(g, o, u, tex, part);
     else {
       if (part !== 'front') blit(portalSprite(o, u, sc, 'back'));
       if (part !== 'back') blit(portalSprite(o, u, sc, 'front'));
@@ -3457,16 +3487,22 @@ function drawPortal0(g, o, u, label, part) {
 const D_COL = '#5dffc4', ORB_COL = ['#45ff6e', '#ff4fd8']; // D block edge; dash orb, pink dash orb
 // Jump orbs: a big glossy ball in its colour (bright middle, deeper edge) inside a thick white ring with a dark outline, a
 // gap between them; the green and black orbs get a broken ring. Drawn here, not copied from any game's art.
-function drawRing(g, o, u, t, used) {
+function drawRing(g, o, u, t, used, part) {
+  if (g.gl) {
+    const at = [o.x * u, o.y * u, 0], al = used ? 0.35 : 1, z = 1 + 0.04 * Math.sin(t * 6), o0 = { ...o, x: 0, y: 0 };
+    g.sprite('orb|' + o.c, ORB_R * u * 1.65, q => drawRing(q, o0, u, 0, false, 'still'), ...at, 1, 1, al); g.sprite('orbR|' + o.c, ORB_R * u * 1.4, q => drawRing(q, o0, u, 0, false, 'ring'), ...at, z, z, al); return;
+  }
   const k = RING[o.c], x = o.x * u, y = o.y * u, r = ORB_R * u, dark = o.c === 'k', broken = o.c === 'g' || o.c === 'k';
   const rr = r * 1.12 * (1 + 0.04 * Math.sin(t * 6)), lw = r * 0.2; // ring radius (a gentle pulse) and thickness
   g.globalAlpha = used ? 0.35 : 1;
-  if (!dark) { const glow = g.createRadialGradient(x, y, r * 0.6, x, y, r * 1.6); glow.addColorStop(0, k.col + '55'); glow.addColorStop(1, k.col + '00'); g.fillStyle = glow; g.beginPath(); g.arc(x, y, r * 1.6, 0, 7); g.fill(); }
+  if (!dark && part !== 'ring') { const glow = g.createRadialGradient(x, y, r * 0.6, x, y, r * 1.6); glow.addColorStop(0, k.col + '55'); glow.addColorStop(1, k.col + '00'); g.fillStyle = glow; g.beginPath(); g.arc(x, y, r * 1.6, 0, 7); g.fill(); }
   const dash = broken ? [rr * 0.5, rr * 0.28] : [];
   g.lineCap = 'butt'; g.setLineDash(dash);
+  if (part !== 'still') {
   g.beginPath(); g.arc(x, y, rr, -0.3, Math.PI * 2 - 0.3); g.strokeStyle = '#0c0e1c'; g.lineWidth = lw + Math.max(2, u / 22); g.stroke(); // outline
   g.strokeStyle = '#fff'; g.lineWidth = lw; g.stroke();
-  g.setLineDash([]);
+  }
+  g.setLineDash([]); if (part === 'ring') return;
   const core = r * 0.8, grd = g.createRadialGradient(x - core * 0.25, y - core * 0.3, core * 0.05, x, y, core);
   if (dark) { grd.addColorStop(0, '#5a5a66'); grd.addColorStop(0.45, '#1c1c24'); grd.addColorStop(1, '#050507'); }
   else { grd.addColorStop(0, '#ffffff'); grd.addColorStop(0.3, k.col); grd.addColorStop(0.85, k.col); grd.addColorStop(1, '#00000055'); }
@@ -3476,11 +3512,16 @@ function drawRing(g, o, u, t, used) {
 }
 // Jump pads (original look): a glowing slab on its side of the cell with a chevron pointing the way it launches.
 function drawPad(g, o, u, t, used) { return withXf(g, o, u, () => drawPad0(g, o, u, t, used)); }
-function drawPad0(g, o, u, t, used) {
+function drawPad0(g, o, u, t, used, part) {
+  if (g.gl) { // the slab, and its arrow bobbing over it
+    const up = [[0, -1], [1, 0], [0, 1], [-1, 0]][o.o], bob = Math.sin(t * 6) * u * 0.03, o0 = { ...o, x: 0, y: 0 }, box = [-u * 0.5, -u * 0.5, u * 1.5, u * 1.5], al = used ? 0.45 : 1;
+    g.sprite(['pad', o.c, o.o].join('|'), box, q => drawPad0(q, o0, u, 0, false, 'slab'), o.x * u, o.y * u, 0, 1, 1, al); g.sprite(['padA', o.c, o.o].join('|'), box, q => drawPad0(q, o0, u, 0, false, 'arrow'), o.x * u + up[0] * bob, o.y * u + up[1] * bob, 0, 1, 1, al); return;
+  }
   const k = PAD[o.c], [l, tp, r, b] = padBox(o), up = [[0, -1], [1, 0], [0, 1], [-1, 0]][o.o];
   g.globalAlpha = used ? 0.45 : 1;
   g.fillStyle = k.col; g.strokeStyle = '#fff'; g.lineWidth = Math.max(1, u / 26);
-  g.beginPath(); g.roundRect(l * u, tp * u, (r - l) * u, (b - tp) * u, u * 0.06); g.fill(); g.stroke();
+  if (part !== 'arrow') { g.beginPath(); g.roundRect(l * u, tp * u, (r - l) * u, (b - tp) * u, u * 0.06); g.fill(); g.stroke(); }
+  if (part === 'slab') return;
   const cx = (l + r) / 2 * u + up[0] * u * 0.32, cy = (tp + b) / 2 * u + up[1] * u * 0.32, s = u * 0.16, bob = Math.sin(t * 6) * u * 0.03;
   for (const d of k.spider ? [0, 0.22] : [0]) {
     const px = cx + up[0] * (bob + d * u), py = cy + up[1] * (bob + d * u);
@@ -3494,6 +3535,7 @@ function drawPad0(g, o, u, t, used) {
 // shows as faded silver.
 function drawCoin(g, o, u, t, got) { return withXf(g, o, u, () => drawCoin0(g, o, u, t, got)); }
 function drawCoin0(g, o, u, t, got) {
+  if (g.gl) return g.sprite('coin|' + got, COIN_R * u + 3, q => drawCoin0(q, { x: 0, y: 0 }, u, 0, got), o.x * u, o.y * u + Math.sin(t * 3 + o.x) * u * 0.05, 0, Math.max(0.25, Math.abs(Math.cos(t * 2 + o.x))), 1);
   const x = o.x * u, y = o.y * u + Math.sin(t * 3 + o.x) * u * 0.05, r = COIN_R * u, sx = Math.max(0.25, Math.abs(Math.cos(t * 2 + o.x)));
   g.save(); g.translate(x, y); g.scale(sx, 1); g.globalAlpha = got ? 0.45 : 1;
   const c1 = got ? '#c9cfe8' : '#ffd84a', c2 = got ? '#7d849e' : '#c98a12';
@@ -3505,6 +3547,7 @@ function drawCoin0(g, o, u, t, got) {
 }
 function drawCheckpoint(g, o, u, a) { return withXf(g, o, u, () => drawCheckpoint0(g, o, u, a)); }
 function drawCheckpoint0(g, o, u, a = 1) { // a small flag on a pole
+  if (g.gl) return g.sprite('flag', u * 0.55, q => drawCheckpoint0(q, { x: 0, y: 0 }, u), o.x * u, o.y * u, 0, 1, 1, a);
   const x = o.x * u, y = o.y * u; g.globalAlpha = a;
   g.strokeStyle = '#e9edf7'; g.lineWidth = Math.max(1.5, u / 18); g.beginPath(); g.moveTo(x, y + u * 0.45); g.lineTo(x, y - u * 0.45); g.stroke();
   g.fillStyle = '#4dff9a'; g.beginPath(); g.moveTo(x, y - u * 0.45); g.lineTo(x + u * 0.42, y - u * 0.28); g.lineTo(x, y - u * 0.1); g.closePath(); g.fill();
@@ -3518,11 +3561,15 @@ function drawTrigger(g, o, u) { // editor: a tile with the trigger's letter, its
   g.font = `700 ${Math.round(s * 0.24)}px "App UI", sans-serif`; g.fillText('g' + o.g, x, y + s * 0.38);
 }
 function drawOrb(g, o, u, t, used) { return withXf(g, o, u, () => drawOrb0(g, o, u, t, used)); }
-function drawOrb0(g, o, u, t, used) {
+function drawOrb0(g, o, u, t, used, part) {
   if (o.t === 'q') return drawRing(g, o, u, t, used);
+  if (g.gl) { // the ring round it breathes; the ball and its arrow are one picture
+    g.globalAlpha = used ? 0.35 : 1; g.beginPath(); g.arc(o.x * u, o.y * u, ORB_R * u * 1.35 * (1 + 0.08 * Math.sin(t * 7)), 0, 7); g.strokeStyle = ORB_COL[o.f]; g.lineWidth = Math.max(1.5, u / 16); g.stroke();
+    g.sprite('dash|' + o.f, ORB_R * u * 1.2, q => drawOrb0(q, { ...o, x: 0, y: 0, a: 0 }, u, 0, false, 'still'), o.x * u, o.y * u, -o.a * Math.PI / 180); g.globalAlpha = 1; return;
+  }
   const x = o.x * u, y = o.y * u, r = ORB_R * u, a = -o.a * Math.PI / 180, col = ORB_COL[o.f], pulse = 1 + 0.08 * Math.sin(t * 7);
   g.globalAlpha = used ? 0.35 : 1;
-  g.beginPath(); g.arc(x, y, r * 1.35 * pulse, 0, 7); g.strokeStyle = col; g.lineWidth = Math.max(1.5, u / 16); g.stroke();
+  if (!part) { g.beginPath(); g.arc(x, y, r * 1.35 * pulse, 0, 7); g.strokeStyle = col; g.lineWidth = Math.max(1.5, u / 16); g.stroke(); }
   g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = col; g.fill();
   g.beginPath(); g.arc(x, y, r * 0.55, 0, 7); g.fillStyle = '#0c0e1c'; g.fill();
   const c = Math.cos(a), s = Math.sin(a), tip = r * 0.95; // arrow: the way the dash goes
@@ -3545,6 +3592,7 @@ function drawStartPos(g, o, u) {
 }
 // Letter block: a white-edged tile with its letter (GD shows these only in the editor).
 function drawLetter(g, o, u) {
+  if (g.gl) return g.sprite(['let', o.k, fontEpoch].join('|'), [0, 0, u, u], q => drawLetter(q, { ...o, x: 0, y: 0 }, u), o.x * u, o.y * u);
   const L = LETTERS[o.k], x = o.x * u, y = o.y * u, m = u * 0.06;
   g.fillStyle = 'rgba(12,14,28,.35)'; g.fillRect(x + m, y + m, u - 2 * m, u - 2 * m);
   g.strokeStyle = '#fff'; g.lineWidth = Math.max(1.5, u / 18); g.strokeRect(x + m, y + m, u - 2 * m, u - 2 * m);
@@ -3653,7 +3701,9 @@ function paintWalls(g, solids, hue, layout, ed, z, x0, x1, y0, y1) {
     glowStroke(g, '#fff', `hsl(${hue},100%,65%)`, 6);
     g.fillStyle = wallCol; g.fill(); g.lineWidth = 1.5; g.strokeStyle = wallCol; g.stroke();
   }
-  if (!layout && !lowDetail) { // the block grid inside the walls
+  const inside = (list, col) => { for (const o of list) { const P = o.ra || o.t === 't' ? solidPoly(o).map(q => [q[0] * B, q[1] * B]) : [[o.x * B, o.y * B], [(o.x + o.w) * B, o.y * B], [(o.x + o.w) * B, (o.y + o.h) * B], [o.x * B, (o.y + o.h) * B]]; g.gridIn(P, x0, x1 + B, y0, y1 + B, col); } }; // (on the graphics card)
+  if (!layout && !lowDetail && g.gl) inside(solids, `hsla(${hue},90%,65%,.28)`);
+  else if (!layout && !lowDetail) { // the block grid inside the walls
     g.save(); g.clip(); g.beginPath();
     for (let x = Math.floor(x0 / B) * B; x < x1 + B; x += B) { g.moveTo(x, y0 - B); g.lineTo(x, y1 + B); }
     for (let y = Math.floor(y0 / B) * B - B; y < y1 + B; y += B) { g.moveTo(x0 - B, y); g.lineTo(x1 + B, y); }
@@ -3662,7 +3712,8 @@ function paintWalls(g, solids, hue, layout, ed, z, x0, x1, y0, y1) {
   if (!layout) for (const [col, list] of byColour(solids)) { // recoloured pieces, over the wall colour, with the same grid in see-through white
     g.save(); g.beginPath(); for (const o of list) addSolid(g, o, B);
     g.fillStyle = col; g.fill(); g.lineWidth = 1; g.strokeStyle = col; g.stroke(); // (the thin stroke closes the seams between neighbours)
-    if (!lowDetail) {
+    if (!lowDetail && g.gl) inside(list, 'rgba(255,255,255,.16)');
+    else if (!lowDetail) {
       g.clip(); g.beginPath();
       for (let x = Math.floor(x0 / B) * B; x < x1 + B; x += B) { g.moveTo(x, y0 - B); g.lineTo(x, y1 + B); }
       for (let y = Math.floor(y0 / B) * B - B; y < y1 + B; y += B) { g.moveTo(x0 - B, y); g.lineTo(x1 + B, y); }
@@ -3719,6 +3770,7 @@ function paintSel(g, z, x0, x1, y0, y1) {
 const BG = { c: null, key: '' };
 function drawBg(hue) {
   if (lowDetail) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = `hsl(${Math.round(hue)},65%,17%)`; ctx.fillRect(0, 0, W, H); return; } // low detail: one flat colour
+  if (ctx.gl) { const sz = 150 * S; return ctx.bg(hue, -((camX * S * 0.25) % sz + sz) % sz * dpr, sz * dpr, dpr); }
   // Repainting a screen-sized gradient with its squares for every degree of a colour fade cost whole frames, right at the speed
   // portals. So the background has two cheap parts: the gradient, one thin strip that's stretched over the screen, and the
   // squares on a see-through layer that keeps its tint during the fade (at 9% opacity it doesn't show). Once the colour has
@@ -3755,7 +3807,287 @@ function strokeTrail(g, tr, end, pulse, tc) {
   g.strokeStyle = mixc(0.55, 0); g.lineWidth = 12 * pulse; g.stroke(); // band
   g.strokeStyle = mixc(0.35, 0.65); g.lineWidth = 4 * pulse; g.stroke(); // core
 }
+// ---------- the game's picture, drawn by the graphics card ----------
+// makeGL(canvas) gives an object that takes the place of the canvas's 2D context while you play: the same calls (paths, fills, strokes,
+// turns) for the few things that move, plus three quick ways for the rest:
+//   solids(), spikes()  a level's walls and spikes are sent to the graphics card once, when the level loads. A frame only says from where to
+//                       look and in which colour, so scrolling and colour fades cost nothing, however big the level is
+//   bg()                the background is one small formula per pixel
+//                       (no oversampling: every edge fades out over one pixel by itself, which costs next to nothing)
+//   sprite()            art that keeps its shape (portals, orbs, icons, text) is painted once with the ordinary 2D code into a shared
+//                       picture, and copied from there, turned and sized as needed
+// Everything that moves goes into one list of triangles, sent in one go at end(). The editor keeps the 2D canvas, and so does a browser
+// without WebGL 2 (or with only a software version of it): see makeCanvas().
+function makeGL(canvas, lowLatency) {
+  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, desynchronized: lowLatency, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
+  if (!gl) return null;
+  const prog = (vs, fs, names) => {
+    const p = gl.createProgram();
+    for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const x = gl.createShader(t); gl.shaderSource(x, '#version 300 es\nprecision highp float;' + s); gl.compileShader(x); gl.attachShader(p, x); }
+    names.forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p) || 'shader');
+    const u = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); }
+    return { p, u };
+  };
+  let P_BG, P_LV, P_DY;
+  try {
+    // the background: the hue's gradient from top (A) to bottom (E), and the outlines of the parallax squares. Q: scroll offset, square size, inset, half line width (px)
+    P_BG = prog('in vec2 p;void main(){gl_Position=vec4(p,0.,1.);}', `uniform vec2 Z;uniform vec3 A,E;uniform vec4 G,Q;out vec4 f;void main(){vec2 q=vec2(gl_FragCoord.x,Z.y-gl_FragCoord.y);vec3 c=mix(A,E,q.y/Z.y);
+q.x-=Q.x;q=mod(q,Q.y)-Q.y*.5;q=abs(q)-(Q.y*.5-Q.z);float e=clamp(Q.w+.5-abs(max(q.x,q.y)),0.,1.);f=vec4(mix(c,G.rgb,G.a*e),1.);}`, ['p']);
+    // walls and spikes: p a corner, o which way is out there (pushed out by R units, and half a pixel more to fade out in), c its own colour (used if A is 1). V: scale and offset
+    // of the view; G: the block grid's colour inside the walls; L: where the grid starts, its step and half its line width (px)
+    P_LV = prog('in vec2 p,o;in vec4 c;uniform vec3 V;uniform vec2 Z;uniform float R,A;uniform vec3 C;out vec3 k;out vec2 w;void main(){w=o;vec2 q=(p+o*(R+.5/V.x))*V.x+V.yz;gl_Position=vec4(q.x/Z.x*2.-1.,1.-q.y/Z.y*2.,0.,1.);k=mix(C,c.rgb,A);}',
+      'in vec3 k;in vec2 w;uniform vec4 G,L;uniform highp vec2 Z;uniform highp vec3 V;uniform highp float R;out vec4 f;void main(){f=vec4(k,1.);if(G.a>0.){vec2 q=vec2(gl_FragCoord.x,Z.y-gl_FragCoord.y)-L.xy;q=abs(q-L.z*floor(q/L.z+.5));f.rgb=mix(k,G.rgb,G.a*clamp(L.w+.5-min(q.x,q.y),0.,1.));}f*=clamp((R*V.x+.5)*(1.-length(w)),0.,1.);}', ['p', 'o', 'c']);
+    P_DY = prog('in vec2 p,t;in vec4 c;uniform vec2 Z;out vec2 w;out vec4 k;void main(){gl_Position=vec4(p.x/Z.x*2.-1.,1.-p.y/Z.y*2.,0.,1.);w=t;k=c;}', 'in vec2 w;in vec4 k;uniform sampler2D T;out vec4 f;void main(){f=texture(T,w)*k;}', ['p', 't', 'c']);
+  } catch (e) { console.warn('drawing with the 2D canvas instead:', e.message); return null; }
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  const full = gl.createVertexArray(); gl.bindVertexArray(full); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+  // colours: CSS text -> [r, g, b (0-255), a]
+  const seen = new Map();
+  const rgba = s => {
+    let c = seen.get(s); if (c) return c; if (seen.size > 800) seen.clear();
+    if (s[0] === '#') { const n = s.length < 6 ? [...s.slice(1)].map(h => parseInt(h + h, 16)) : s.slice(1).match(/../g).map(h => parseInt(h, 16)); c = [n[0], n[1], n[2], (n[3] ?? 255) / 255]; }
+    else {
+      const v = s.match(/-?[\d.]+(e-?\d+)?/g).map(Number), a = v[3] ?? 1;
+      if (s.startsWith('hsl')) { const h = v[0] / 30, S = v[1] / 100, l = v[2] / 100, q = S * Math.min(l, 1 - l), f = n => { const k = (((n + h) % 12) + 12) % 12; return 255 * (l - q * Math.max(-1, Math.min(k - 3, 9 - k, 1))); }; c = [f(0), f(8), f(4), a]; }
+      else c = [v[0], v[1], v[2], a];
+    }
+    seen.set(s, c); return c;
+  };
+  const pack = (s, al) => { const c = rgba(s), a = Math.max(0, Math.min(1, c[3] * al)); return ((a * 255 + 0.5) << 24 | (c[2] * a + 0.5) << 16 | (c[1] * a + 0.5) << 8 | (c[0] * a + 0.5)) >>> 0; };
+  const c3 = (u, s) => { const c = rgba(s); gl.uniform3f(u, c[0] / 255, c[1] / 255, c[2] / 255); }, c4 = (u, s) => { const c = rgba(s); gl.uniform4f(u, c[0] / 255, c[1] / 255, c[2] / 255, c[3]); };
+
+  // the list of triangles (position, place in the shared picture, colour) and the steps of this frame
+  let cap = 1 << 14, buf = new ArrayBuffer(cap * 20), F = new Float32Array(buf), U = new Uint32Array(buf), n = 0, from = 0, ops = [], pg = 0, Zw = 1, Zh = 1, kd0 = 1;
+  const PAGE = 2048, WH = 2 / PAGE; // (each page's first corner is white: plain shapes use that)
+  const dyV = gl.createVertexArray(), dyB = gl.createBuffer(); gl.bindVertexArray(dyV); gl.bindBuffer(gl.ARRAY_BUFFER, dyB);
+  for (const [i, s, t, o] of [[0, 2, gl.FLOAT, 0], [1, 2, gl.FLOAT, 8], [2, 4, gl.UNSIGNED_BYTE, 16]]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, s, t, t !== gl.FLOAT, 20, o); }
+  const room = k => { if (n + k <= cap) return; while (n + k > cap) cap *= 2; const old = new Uint8Array(buf); buf = new ArrayBuffer(cap * 20); new Uint8Array(buf).set(old); F = new Float32Array(buf); U = new Uint32Array(buf); };
+  const V = (x, y, u, v, c) => { const i = n++ * 5; F[i] = x; F[i + 1] = y; F[i + 2] = u; F[i + 3] = v; U[i + 4] = c; };
+  const tri = (x0, y0, x1, y1, x2, y2, c) => { room(3); V(x0, y0, WH, WH, c); V(x1, y1, WH, WH, c); V(x2, y2, WH, WH, c); };
+  const strip = (ax, ay, bx, by, cx, cy, dx, dy, c) => { room(6); V(ax, ay, WH, WH, c); V(bx, by, WH, WH, c); V(cx, cy, WH, WH, 0); V(ax, ay, WH, WH, c); V(cx, cy, WH, WH, 0); V(dx, dy, WH, WH, 0); }; // a to b in colour, fading to nothing at c and d
+  const cut = () => { if (n > from) ops.push({ k: 0, a: from, n: n - from, pg }); from = n; };
+
+  // ---- the shared picture: pages filled in rows ----
+  const pages = [], spr = new Map(); let full_ = false;
+  const newPage = () => {
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, PAGE, PAGE);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 4, 4, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(64).fill(255)); pages.push({ t, x: 8, y: 0, h: 8 }); return pages.length - 1;
+  };
+  newPage();
+  const place = (w, h) => {
+    for (let i = 0; i < pages.length; i++) {
+      const p = pages[i];
+      if (p.x + w <= PAGE && p.y + h <= PAGE) { const r = [i, p.x, p.y]; p.x += w; p.h = Math.max(p.h, h); return r; }
+      if (w <= PAGE && p.y + p.h + h <= PAGE) { p.y += p.h; p.h = h; p.x = w; return [i, 0, p.y]; }
+    }
+    if (pages.length >= 6) full_ = true; // full: the next frame starts it over
+    return (([i]) => { const p = pages[i]; p.y = p.h; p.x = w; p.h = h; return [i, 0, p.y]; })([newPage()]);
+  };
+  const scratch = document.createElement('canvas');
+  const bake = (id, b, paint, px) => {
+    px *= Math.min(1, (PAGE - 16) / Math.max(1, (b[2] - b[0]) * px, (b[3] - b[1]) * px));
+    const w = Math.ceil((b[2] - b[0]) * px) + 4, h = Math.ceil((b[3] - b[1]) * px) + 4; scratch.width = w; scratch.height = h;
+    const g = scratch.getContext('2d', { willReadFrequently: true }); g.setTransform(px, 0, 0, px, 2 - b[0] * px, 2 - b[1] * px); paint(g);
+    const [i, x, y] = place(w, h); gl.bindTexture(gl.TEXTURE_2D, pages[i].t); gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, gl.RGBA, gl.UNSIGNED_BYTE, scratch);
+    const s = { i, l: b[0] - 1 / px, t: b[1] - 1 / px, r: b[0] + (w - 3) / px, b: b[1] + (h - 3) / px, u0: (x + 1) / PAGE, v0: (y + 1) / PAGE, u1: (x + w - 1) / PAGE, v1: (y + h - 1) / PAGE }; spr.set(id, s); return s;
+  };
+
+  // ---- walls and spikes, once per level ----
+  let meshes = [];
+  function levelMesh(wd, noFade) { // noFade: without the objects that can fade (those are drawn one by one while you play)
+    noFade = noFade && wd.fadeG.size > 0; let M = meshes.find(m => m.wd === wd && m.noFade === noFade);
+    if (M) { if (meshes[0] !== M) meshes = [M, ...meshes.filter(m => m !== M)]; return M; }
+    const all = new Set(); for (const c of wd.cols.values()) for (const o of c) all.add(o.src || o);
+    const G = { walls: [], wallsCol: [], ds: [], spikes: [], spikesCol: [], rings: [], live: [] };
+    for (const o of all) {
+      if (o.t === 's' || (noFade && o.g && wd.fadeG.has(o.g))) { G.live.push(o); continue; }
+      let P = null; const rec = { moveTo(x, y) { P = [[x, y]]; }, lineTo(x, y) { P.push([x, y]); }, rect(x, y, w, h) { P = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]; }, closePath() {} }, k = o.t === 'k';
+      if (k) spikePath(rec, o, B); else addSolid(rec, o, B);
+      const e = { P, col: o.col || '', x0: Math.min(...P.map(q => q[0])), x1: Math.max(...P.map(q => q[0])) };
+      (k ? G.spikes : G.walls).push(e); if (o.col) (k ? G.spikesCol : G.wallsCol).push(e); if (k) G.rings.push(e); else if (o.d) G.ds.push(e);
+    }
+    const pos = [], col = [], idx = [], ARC = 3;
+    const shape = (P, c, ring) => { // a filled shape whose edge can be pushed out; ring: only its edge, both ways
+      let A = 0; const m = P.length; for (let i = 0; i < m; i++) { const [x, y] = P[i], [u, v] = P[(i + 1) % m]; A += x * v - u * y; }
+      const s = A < 0 ? -1 : 1, N = P.map(([x, y], i) => { const [u, v] = P[(i + 1) % m], l = Math.hypot(u - x, v - y) || 1; return [s * (v - y) / l, -s * (u - x) / l]; }), at = (q, ox, oy) => { pos.push(q[0], q[1], ox, oy); col.push(c); return col.length - 1; };
+      if (!ring) { const f = P.map(q => at(q, 0, 0)); for (let i = 2; i < m; i++) idx.push(f[0], f[i - 1], f[i]); }
+      for (let i = 0; i < m; i++) {
+        const p = P[i], q = P[(i + 1) % m], [nx, ny] = N[i], a = at(p, nx, ny), b = at(q, nx, ny), d = ring ? at(q, -nx, -ny) : at(q, 0, 0), e = ring ? at(p, -nx, -ny) : at(p, 0, 0); idx.push(a, b, d, a, d, e);
+        const w = N[(i + m - 1) % m], a0 = ring ? 0 : Math.atan2(w[1], w[0]), k = ring ? 8 : ARC; let da = ring ? Math.PI * 2 : Math.atan2(ny, nx) - a0; if (!ring) da -= Math.round(da / Math.PI / 2) * Math.PI * 2; // the round corner between two edges
+        const mid = at(p, 0, 0); let was = at(p, Math.cos(a0), Math.sin(a0)); for (let j = 1; j <= k; j++) { const t = a0 + da * j / k, now = at(p, Math.cos(t), Math.sin(t)); idx.push(mid, was, now); was = now; }
+      }
+    };
+    const reach = o => Math.max(centreOf(o)[2], 1) * 1.5 * (o.sc || 1), live = G.live.map(o => [o, centreOf(o)[0] - reach(o), 2 * reach(o)]).sort((a, b) => a[1] - b[1]);
+    M = { wd, noFade, live: live.map(e => e[0]), liveX: live.map(e => e[1]), liveW: live.reduce((m, e) => Math.max(m, e[2]), 0), parts: {} }; // (where each one's left side is, and how wide the widest is)
+    for (const name of ['walls', 'wallsCol', 'ds', 'spikes', 'spikesCol', 'rings']) {
+      const L = G[name], own = name.endsWith('Col'), wide = e => e.x1 - e.x0 > 30 * B, chunks = M.parts[name] = []; // sorted along the level, in groups that are drawn or skipped together; very long pieces apart
+      L.sort((a, b) => (own ? (a.col < b.col ? -1 : a.col > b.col ? 1 : 0) : 0) || wide(b) - wide(a) || a.x0 - b.x0);
+      let c = null; for (const e of L) {
+        if (!c || c.k >= 48 || c.w !== wide(e) || (own && c.col !== e.col)) chunks.push(c = { a: idx.length, n: 0, k: 0, x0: Infinity, x1: -Infinity, w: wide(e), col: e.col });
+        shape(e.P, own ? pack(e.col, 1) : 0, name === 'ds' || name === 'rings'); c.n = idx.length - c.a; c.k++; c.x0 = Math.min(c.x0, e.x0); c.x1 = Math.max(c.x1, e.x1);
+      }
+    }
+    M.vao = gl.createVertexArray(); gl.bindVertexArray(M.vao); M.bufs = [gl.createBuffer(), gl.createBuffer(), gl.createBuffer()];
+    gl.bindBuffer(gl.ARRAY_BUFFER, M.bufs[0]); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pos), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 16, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 16, 8);
+    gl.bindBuffer(gl.ARRAY_BUFFER, M.bufs[1]); gl.bufferData(gl.ARRAY_BUFFER, new Uint32Array(col), gl.STATIC_DRAW); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, 0, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, M.bufs[2]); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idx), gl.STATIC_DRAW); gl.bindVertexArray(null);
+    meshes.unshift(M); for (const old of meshes.splice(4)) { gl.deleteVertexArray(old.vao); old.bufs.forEach(b => gl.deleteBuffer(b)); } // the last few levels stay
+    return M;
+  }
+
+  // ---- the 2D context's calls ----
+  let a = 1, b = 0, c = 0, d = 1, e = 0, f = 0; const stack = [];
+  let X = [], Y = [], subs = [], dash = []; // the path, in device pixels; subs: [first point, closed]
+  const point = (x, y) => { X.push(a * x + c * y + e); Y.push(b * x + d * y + f); };
+  const scale = () => Math.sqrt(Math.abs(a * d - b * c));
+  const fan = (cx, cy, r, a0, da, col) => { // a slice of a disc
+    const k = Math.max(3, Math.ceil(Math.abs(da) * Math.sqrt(r) * 0.8)), ri = Math.max(0, r - 0.5), ro = r + 0.5; let u = Math.cos(a0), v = Math.sin(a0);
+    for (let i = 1; i <= k; i++) { const t = a0 + da * i / k, U_ = Math.cos(t), V_ = Math.sin(t); tri(cx, cy, cx + u * ri, cy + v * ri, cx + U_ * ri, cy + V_ * ri, col); strip(cx + u * ri, cy + v * ri, cx + U_ * ri, cy + V_ * ri, cx + U_ * ro, cy + V_ * ro, cx + u * ro, cy + v * ro, col); u = U_; v = V_; }
+  };
+  const poly = (x, y, i0, i1, col) => { // a filled shape whose middle sees every corner
+    const m = i1 - i0; if (m < 3) return; let A = 0, cx = 0, cy = 0; for (let i = 0; i < m; i++) { const p = i0 + i, q = i0 + (i + 1) % m; A += x[p] * y[q] - x[q] * y[p]; cx += x[p]; cy += y[p]; }
+    const s = A < 0 ? -0.5 : 0.5, I = [], O = []; cx /= m; cy /= m;
+    for (let i = 0; i < m; i++) {
+      const p = i0 + (i + m - 1) % m, c = i0 + i, q = i0 + (i + 1) % m, l0 = Math.hypot(x[c] - x[p], y[c] - y[p]) || 1, l1 = Math.hypot(x[q] - x[c], y[q] - y[c]) || 1, nx = (y[c] - y[p]) / l0, ny = -(x[c] - x[p]) / l0, mx = (y[q] - y[c]) / l1, my = -(x[q] - x[c]) / l1, k = s / Math.max(0.2, (1 + nx * mx + ny * my) / 2) / 2, ux = (nx + mx) * k, uy = (ny + my) * k;
+      I.push(x[c] - ux, y[c] - uy); O.push(x[c] + ux, y[c] + uy);
+    }
+    for (let i = 0; i < m; i++) { const a_ = i * 2, b_ = (i + 1) % m * 2; if (m > 4) tri(cx, cy, I[a_], I[a_ + 1], I[b_], I[b_ + 1], col); else if (i > 1) tri(I[0], I[1], I[a_ - 2], I[a_ - 1], I[a_], I[a_ + 1], col); strip(I[a_], I[a_ + 1], I[b_], I[b_ + 1], O[b_], O[b_ + 1], O[a_], O[a_ + 1], col); }
+  };
+  // One line through the points (x, y)[i0..i1): neighbouring pieces share their corners, so see-through lines have no darker spots.
+  const line = (x, y, i0, i1, closed, w, col) => {
+    const p = []; for (let i = i0; i < i1; i++) if (!p.length || Math.abs(x[i] - p.at(-1)[0]) + Math.abs(y[i] - p.at(-1)[1]) > 1e-3) p.push([x[i], y[i]]);
+    if (closed && p.length > 2 && Math.abs(p[0][0] - p.at(-1)[0]) + Math.abs(p[0][1] - p.at(-1)[1]) < 1e-3) p.pop();
+    const m = p.length; if (m < 2) return; if (m < 3) closed = false;
+    if (w < 1) { const z = Math.max(0, w); col = (((col >>> 24) * z) << 24 | ((col >> 16 & 255) * z) << 16 | ((col >> 8 & 255) * z) << 8 | (col & 255) * z) >>> 0; w = 1; } // thinner than a pixel: fainter
+    const ri = w / 2 - 0.5, ro = w / 2 + 0.5, N = []; for (let i = 0; i < (closed ? m : m - 1); i++) { const q = p[(i + 1) % m], u = q[0] - p[i][0], v = q[1] - p[i][1], l = Math.hypot(u, v); N.push([-v / l, u / l, l]); }
+    // L, R: at each corner, which way the line's left and right side are, for the piece coming in (L) and going out (R), per pixel of half width
+    const round = g.lineJoin === 'round', lim = round ? 1.03 : g.miterLimit, L = [], R = [];
+    for (let i = 0; i < m; i++) {
+      const A = closed ? N[(i + m - 1) % m] : N[i - 1], Bn = N[i], q = p[i];
+      if (!A || !Bn) { const h = A || Bn; L.push([h[0], h[1], -h[0], -h[1]]); R.push(L[i]); continue; }
+      const k = Math.max(1 + A[0] * Bn[0] + A[1] * Bn[1], 1e-3), mx = (A[0] + Bn[0]) / k, my = (A[1] + Bn[1]) / k;
+      if (Math.sqrt(2 / k) <= lim) { L.push([mx, my, -mx, -my]); R.push(L[i]); continue; }
+      const side = A[0] * Bn[1] - A[1] * Bn[0] > 0 ? -1 : 1, inn = Math.hypot(mx, my) * ro <= Math.min(A[2], Bn[2]), a0 = side * A[0], a1 = side * A[1], b0 = side * Bn[0], b1 = side * Bn[1]; // the outer side is bevelled or rounded, the inner one meets
+      const i0_ = inn ? [-side * mx, -side * my] : [-a0, -a1], i1_ = inn ? i0_ : [-b0, -b1]; L.push(side > 0 ? [a0, a1, ...i0_] : [...i0_, a0, a1]); R.push(side > 0 ? [b0, b1, ...i1_] : [...i1_, b0, b1]);
+      if (inn) { const h0 = q[0] + i0_[0] * ri, h1 = q[1] + i0_[1] * ri; tri(h0, h1, q[0], q[1], q[0] + a0 * ri, q[1] + a1 * ri, col); tri(h0, h1, q[0], q[1], q[0] + b0 * ri, q[1] + b1 * ri, col); }
+      if (round) { const t0 = Math.atan2(a1, a0); let da = Math.atan2(b1, b0) - t0; da -= Math.round(da / Math.PI / 2) * Math.PI * 2; fan(q[0], q[1], w / 2, t0, da, col); }
+      else { tri(q[0], q[1], q[0] + a0 * ri, q[1] + a1 * ri, q[0] + b0 * ri, q[1] + b1 * ri, col); strip(q[0] + a0 * ri, q[1] + a1 * ri, q[0] + b0 * ri, q[1] + b1 * ri, q[0] + b0 * ro, q[1] + b1 * ro, q[0] + a0 * ro, q[1] + a1 * ro, col); }
+    }
+    for (let i = 0; i < N.length; i++) {
+      const q = p[i], z = p[(i + 1) % m], s = R[i], t = L[(i + 1) % m];
+      tri(q[0] + s[0] * ri, q[1] + s[1] * ri, z[0] + t[0] * ri, z[1] + t[1] * ri, z[0] + t[2] * ri, z[1] + t[3] * ri, col); tri(q[0] + s[0] * ri, q[1] + s[1] * ri, z[0] + t[2] * ri, z[1] + t[3] * ri, q[0] + s[2] * ri, q[1] + s[3] * ri, col);
+      for (const o of [0, 2]) strip(q[0] + s[o] * ri, q[1] + s[o + 1] * ri, z[0] + t[o] * ri, z[1] + t[o + 1] * ri, z[0] + t[o] * ro, z[1] + t[o + 1] * ro, q[0] + s[o] * ro, q[1] + s[o + 1] * ro, col);
+    }
+    if (!closed && g.lineCap === 'round') for (const [q, h, s] of [[p[0], N[0], 1], [p[m - 1], N[m - 2], -1]]) fan(q[0], q[1], w / 2, Math.atan2(h[1], h[0]), Math.PI * s, col);
+  };
+  const quad = (x, y, w, h, col) => { // a rectangle in the current turn and size
+    if (b) { const px = [], py = []; for (const [i, j] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { px.push(a * (x + w * i) + c * (y + h * j) + e); py.push(b * (x + w * i) + d * (y + h * j) + f); } return poly(px, py, 0, 4, col); }
+    const x0 = a * x + c * y + e, y0 = b * x + d * y + f, ux = a * w, uy = b * w, vx = c * h, vy = d * h; tri(x0, y0, x0 + ux, y0 + uy, x0 + ux + vx, y0 + uy + vy, col); tri(x0, y0, x0 + ux + vx, y0 + uy + vy, x0 + vx, y0 + vy, col);
+  };
+  const g = {
+    gl, globalAlpha: 1, fillStyle: '#000', strokeStyle: '#000', lineWidth: 1, lineJoin: 'miter', lineCap: 'butt', miterLimit: 10, getContextAttributes: () => gl.getContextAttributes(),
+    save() { stack.push([a, b, c, d, e, f, g.globalAlpha, g.fillStyle, g.strokeStyle, g.lineWidth, g.lineJoin, g.lineCap, g.miterLimit]); },
+    restore() { const s = stack.pop(); if (s) [a, b, c, d, e, f, g.globalAlpha, g.fillStyle, g.strokeStyle, g.lineWidth, g.lineJoin, g.lineCap, g.miterLimit] = s; },
+    setTransform(...m) { [a, b, c, d, e, f] = m; }, translate(x, y) { e += a * x + c * y; f += b * x + d * y; }, scale(x, y) { a *= x; b *= x; c *= y; d *= y; },
+    rotate(t) { const k = Math.cos(t), s = Math.sin(t), A = a, B_ = b; a = A * k + c * s; b = B_ * k + d * s; c = c * k - A * s; d = d * k - B_ * s; },
+    beginPath() { X.length = Y.length = subs.length = 0; }, moveTo(x, y) { subs.push([X.length, false]); point(x, y); }, lineTo(x, y) { if (!subs.length) subs.push([0, false]); point(x, y); },
+    closePath() { if (subs.length) subs.at(-1)[1] = true; }, rect(x, y, w, h) { g.moveTo(x, y); point(x + w, y); point(x + w, y + h); point(x, y + h); g.closePath(); },
+    arc(x, y, r, a0, a1) { const da = Math.min(Math.PI * 2, a1 - a0), whole = da >= Math.PI * 2 - 1e-6, k = Math.max(8, Math.ceil(da * Math.sqrt(Math.abs(r) * scale()) * 0.8)); if (!subs.length || whole) subs.push([X.length, whole]); for (let i = 0; i < k + !whole; i++) { const t = a0 + da * i / k; point(x + Math.cos(t) * r, y + Math.sin(t) * r); } },
+    fill() { // (shapes whose middle sees every corner: all the game fills here)
+      const col = pack(g.fillStyle, g.globalAlpha);
+      subs.forEach(([i0], k) => poly(X, Y, i0, subs[k + 1]?.[0] ?? X.length, col));
+    },
+    stroke() {
+      const s = scale(), w = g.lineWidth * s, col = pack(g.strokeStyle, g.globalAlpha);
+      subs.forEach(([i0, closed], k) => {
+        const i1 = subs[k + 1]?.[0] ?? X.length; if (!dash.length) return line(X, Y, i0, i1, closed, w, col);
+        let on = 0, left = dash[0] * s, sx = [X[i0]], sy = [Y[i0]]; const flush = () => { if (!(on % 2) && sx.length > 1) line(sx, sy, 0, sx.length, false, w, col); };
+        for (let i = i0; i < i1 - 1 + closed; i++) {
+          const j = i + 1 < i1 ? i + 1 : i0; let x = X[i], y = Y[i], l = Math.hypot(X[j] - x, Y[j] - y);
+          while (l > left) { const t = left / l; x += (X[j] - x) * t; y += (Y[j] - y) * t; l -= left; sx.push(x); sy.push(y); flush(); on = (on + 1) % dash.length; left = Math.max(0.5, dash[on] * s); sx = [x]; sy = [y]; }
+          left -= l; sx.push(X[j]); sy.push(Y[j]);
+        }
+        flush();
+      });
+    },
+    setLineDash(l) { dash = l; }, fillRect(x, y, w, h) { quad(x, y, w, h, pack(g.fillStyle, g.globalAlpha)); }, strokeRect(x, y, w, h) { g.beginPath(); g.rect(x, y, w, h); g.stroke(); },
+    // Art that keeps its shape. box: its half size, or [left, top, right, bottom] round (0, 0), where paint(g) paints it; then it's put at (x, y), turned by t,
+    // sized by sx and sy. It's painted at twice its size on screen, so it stays sharp when it turns.
+    sprite(key, box, paint, x, y, t = 0, sx = 1, sy = 1, al = 1) {
+      const r = scale() * Math.abs(sy) / kd0, q = r < 2 ? Math.ceil(r * 8 - 0.01) / 8 : Math.ceil(r - 0.01), id = key + '|' + q; let s = spr.get(id);
+      if (!s) s = bake(id, typeof box === 'number' ? [-box, -box, box, box] : box, paint, kd0 * q * 2);
+      if (s.i !== pg) { cut(); pg = s.i; }
+      const k = Math.cos(t), z = Math.sin(t), ax = (a * k + c * z) * sx, ay = (b * k + d * z) * sx, cx = (c * k - a * z) * sy, cy = (d * k - b * z) * sy, ox = a * x + c * y + e, oy = b * x + d * y + f;
+      const v = Math.round(Math.max(0, Math.min(1, al * g.globalAlpha)) * 255), col = (v << 24 | v << 16 | v << 8 | v) >>> 0; room(6);
+      const P = (h, w, u, i) => V(ox + ax * h + cx * w, oy + ay * h + cy * w, u, i, col);
+      P(s.l, s.t, s.u0, s.v0); P(s.r, s.t, s.u1, s.v0); P(s.r, s.b, s.u1, s.v1); P(s.l, s.t, s.u0, s.v0); P(s.r, s.b, s.u1, s.v1); P(s.l, s.b, s.u0, s.v1);
+    },
+    label(txt, x, y, px, col = '#fff', outline = 0) { // one line of text, centred on x
+      const font = `700 ${px}px "App UI", sans-serif`; measureCtx.font = font; const w = measureCtx.measureText(txt).width / 2 + 4 + outline;
+      g.sprite(['t', fontEpoch, px, col, outline, txt].join('|'), [-w, -px * 1.2 - outline, w, px * 0.5 + outline], q => { q.font = font; q.textAlign = 'center'; q.lineJoin = 'round'; if (outline) { q.lineWidth = outline; q.strokeStyle = '#0c0e1c'; q.strokeText(txt, 0, 0); } q.fillStyle = col; q.fillText(txt, 0, 0); }, x, y);
+    },
+    // ---- a frame ----
+    begin(kd) {
+      if (full_ || Math.abs(kd / kd0 - 1) > 1e-4) { spr.clear(); full_ = false; for (const p of pages.splice(1)) gl.deleteTexture(p.t); Object.assign(pages[0], { x: 8, y: 0, h: 8 }); } // another size (or full): paint afresh
+      kd0 = kd; Zw = canvas.width; Zh = canvas.height; n = from = 0; ops.length = 0; pg = 0; stack.length = 0; dash = []; g.globalAlpha = 1; g.lineJoin = 'miter'; g.lineCap = 'butt'; g.miterLimit = 10;
+    },
+    drop() { n = from = 0; ops.length = 0; }, // (after painting a level's art ahead)
+    bg(hue, off, size, dpr) { ops.push({ k: 1, top: `hsl(${hue},65%,27%)`, low: `hsl(${hue},70%,10%)`, grid: `hsla(${hue},90%,75%,.09)`, off, size, dpr }); },
+    level: levelMesh,
+    live(M, x0, x1) { // saws, and what can fade, in view (blocks): from the first one that could reach the view, on until they start past it
+      const L = M.live, X0 = M.liveX, out = []; let a = 0, b = L.length; while (a < b) { const m = a + b >> 1; if (X0[m] < x0 - M.liveW) a = m + 1; else b = m; }
+      for (; a < L.length && X0[a] < x1; a++) out.push(L[a]); return out;
+    },
+    // part of the level's mesh: R how far its edge is pushed out, col its colour ('' its own), grid the lines inside it
+    mesh(M, part, R, col, grid, kd, tX, tY) {
+      const L = M.parts[part]; if (!L.length) return; const x0 = -tX / kd - 10, x1 = (Zw - tX) / kd + 10, runs = []; let r = null;
+      for (const q of L) if (q.x0 < x1 && q.x1 > x0) { if (r && r[0] + r[1] === q.a) r[1] += q.n; else runs.push(r = [q.a, q.n]); }
+      if (runs.length) { cut(); ops.push({ k: 2, M, R, col, grid, kd, tX, tY, runs }); }
+    },
+    gridIn(P, x0, x1, y0, y1, col) { // the block grid inside one shape (the walls that can fade)
+      g.strokeStyle = col; g.lineWidth = 2; g.lineCap = 'butt';
+      for (const v of [0, 1]) for (let k = Math.ceil((v ? y0 : x0) / B) * B; k <= (v ? y1 : x1); k += B) {
+        let lo = Infinity, hi = -Infinity; P.forEach((p, i) => { const q = P[(i + 1) % P.length]; if ((p[v] - k) * (q[v] - k) > 0 || p[v] === q[v]) return; const t = p[1 - v] + (q[1 - v] - p[1 - v]) * (k - p[v]) / (q[v] - p[v]); lo = Math.min(lo, t); hi = Math.max(hi, t); });
+        if (hi > lo) { g.beginPath(); if (v) { g.moveTo(lo, k); g.lineTo(hi, k); } else { g.moveTo(k, lo); g.lineTo(k, hi); } g.stroke(); }
+      }
+    },
+    end() {
+      cut(); gl.viewport(0, 0, Zw, Zh); if (n) { gl.bindBuffer(gl.ARRAY_BUFFER, dyB); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(buf, 0, n * 20), gl.STREAM_DRAW); }
+      let on = -1; for (const o of ops) {
+        const P = [P_DY, P_BG, P_LV][o.k], u = P.u; if (on !== o.k) { gl.useProgram(P.p); gl.uniform2f(u.Z, Zw, Zh); if (o.k === 1) gl.disable(gl.BLEND); else gl.enable(gl.BLEND); if (!o.k) gl.bindVertexArray(dyV); on = o.k; }
+        if (o.k === 0) { gl.bindTexture(gl.TEXTURE_2D, pages[o.pg].t); gl.drawArrays(gl.TRIANGLES, o.a, o.n); }
+        else if (o.k === 1) { gl.bindVertexArray(full); c3(u.A, o.top); c3(u.E, o.low); c4(u.G, o.grid); gl.uniform4f(u.Q, o.off, o.size, 10 * o.dpr, o.dpr); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+        else {
+          gl.bindVertexArray(o.M.vao); gl.uniform3f(u.V, o.kd, o.tX, o.tY); gl.uniform1f(u.R, o.R); gl.uniform1f(u.A, o.col ? 0 : 1); if (o.col) c3(u.C, o.col);
+          if (o.grid) { const s = B * o.kd; c4(u.G, o.grid); gl.uniform4f(u.L, o.tX % s, o.tY % s, s, o.kd); } else gl.uniform4f(u.G, 0, 0, 0, 0);
+          for (const [i, k] of o.runs) gl.drawElements(gl.TRIANGLES, k, gl.UNSIGNED_INT, i * 4);
+        }
+      }
+      gl.bindVertexArray(null);
+    },
+  };
+  return g;
+}
+// What an icon looks like, as a short text: the same text, the same picture.
+let artEpoch = 0, fontEpoch = 0; // go up when a player's own picture or a font has loaded
+const icKey = ic => [ic.shape, ic.c1, ic.c2, ic.useCustom ? 1 : 0, ic.useCubeCustom ? JSON.stringify(ic.cubeAdj || 0) : 0, ic.useShipCustom ? JSON.stringify([ic.shipAdj2, ic.shipTint, ic.shipMirror, ic.shipBaked]) : 0, artEpoch].join();
+// Half the size of a cube or ship picture round its middle, with the player's own size and place
+const cubeReach = ic => { const A = { ...CUBE_ADJ, ...ic.cubeAdj }; return ic.useCubeCustom ? CUBE_H * (Math.max(1, A.s * Math.max(A.x, A.y)) + 2 * Math.max(Math.abs(A.ox), Math.abs(A.oy))) + 2 : CUBE_H + 2; };
+const shipReach = ic => { const A = { ...SHIP_ADJ, ...ic.shipAdj2 }, r = cubeReach(ic) * 0.55 + CUBE_H * 0.6; return ic.useShipCustom ? Math.max(r + Math.abs(A.py) * 2 * CUBE_H, CUBE_H * (4 * A.s * Math.max(A.x, A.y) + 2 * Math.max(Math.abs(A.ox), Math.abs(A.oy)))) + 2 : Math.max(r, CUBE_H * 1.6); };
+// Paints the art of a level that's about to start, so nothing has to be painted while you play.
+function paintAhead() {
+  const g = ctx, y = VH / 2, t = 0; g.setTransform(dpr * S, 0, 0, dpr * S, 0, 0);
+  for (const s of [1, CUBE_MINI]) { drawIcon(g, 0, y, 0, s === 1 ? WAVE_S : WAVE_S * 0.6, icon); drawCube(g, 0, y, 0, s, icon); drawShip(g, 0, y, 0, s, icon, false); drawBall(g, 0, y, 0, s, icon); drawUfo(g, 0, y, s, icon, false); }
+  for (const o of world.portals) for (const part of ['back', 'front']) if (part === 'back' || o.k !== 'S') drawPortal(g, o, B, false, part);
+  for (const o of world.coins) for (const got of [false, true]) drawCoin(g, o, B, t, got);
+  for (const o of world.orbs) drawOrb(g, o, B, t, false); for (const o of world.pads) drawPad(g, o, B, t, false); for (const o of world.texts.slice(0, 200)) drawText(g, o, B, 1); if (world.cps.length) drawCheckpoint(g, world.cps[0], B, 1);
+  g.drop();
+}
+document.fonts?.addEventListener('loadingdone', () => fontEpoch++);
 function draw(t, dt, budget = 2) { // budget: ms it may spend painting tiles ahead (more while a level loads)
+  useCanvas(mode === 'edit');
   if (!W || !H) return; // a window with no size yet (still being laid out): nothing to draw, and drawing would throw
   const ed = mode === 'edit', z = ed ? edZoom : 1, k = S * z, viewW = W / k, viewH = H / k;
   const inGame = mode === 'play' || mode === 'dead' || mode === 'win' || mode === 'pause';
@@ -3787,6 +4119,7 @@ function draw(t, dt, budget = 2) { // budget: ms it may spend painting tiles ahe
   frameNo++; tileAheadLeft = budget > 2 ? Infinity : 3; tileDeadline = performance.now() + budget; // time this frame may spend repainting for a hue change or painting ahead (the rest waits)
   const layout = hacks.layout && !ed; // layout mode: flat background, plain walls, no effects
   // background: hue-shifting gradient + slow parallax squares (cached, see drawBg)
+  const G = ctx.gl ? ctx : null; if (G) { G.begin(dpr * k); if (budget > 2) paintAhead(); }
   if (layout) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#141726'; ctx.fillRect(0, 0, W, H); } else drawBg(hue);
 
   // The view snaps to whole device pixels, so the cached tiles line up exactly with everything drawn live.
@@ -3797,7 +4130,7 @@ function draw(t, dt, budget = 2) { // budget: ms it may spend painting tiles ahe
 
   // solids: bright outline drawn first, then the fill covers its inner half and every seam between neighbouring pieces,
   // so only the outside edge of each wall shows; then the block grid is clipped inside the walls
-  const vis = visibleObjs(world, camX / B, (camX + viewW) / B), solids = [], saws = [], spikes = [], singles = [];
+  const mesh = G?.level(world, inGame), vis = G && !hacks.hitbox ? G.live(mesh, camX / B, (camX + viewW) / B) : visibleObjs(world, camX / B, (camX + viewW) / B), solids = [], saws = [], spikes = [], singles = [];
   // moving groups where they are now (in the editor: where they start); faded groups at their opacity. Both are drawn one by
   // one after the merged walls.
   const moved = (inGame ? (placeMoving(world, p), MOVING) : world.moving).filter(o => { const [cx, , hw] = centreOf(o); return cx + hw > camX / B - 2 && cx - hw < (camX + viewW) / B + 2; });
@@ -3810,7 +4143,14 @@ function draw(t, dt, budget = 2) { // budget: ms it may spend painting tiles ahe
   // (in the editor the tiles last the whole session: edits drop just the tiles they touch, see tileEdits)
   // the walls' colour, in 3° steps: a colour fade repaints the tiles a third as often (the steps don't show on dark walls)
   const hq = Math.round(hue / 3) * 3, tileKey = [ed ? 'ed' + edEpoch : world.id ??= ++worldIds, kd, layout, ed, inGame, lowDetail].join(), isFade = o => inGame && o.g && world.fadeG.has(o.g);
-  drawTiles(LAYERS.walls, tileKey, layout ? 0 : hq, kd, tX, tY, (g, a, b, c, d) => {
+  const fr = Math.max(0.75, 1 / kd), hp = 0.5 / kd; // how far the walls' fill reaches past their edge (at least a pixel, so no seam shows); half a pixel
+  if (G) {
+    if (layout) { G.mesh(mesh, 'walls', fr + 1.25, '#c9cfe8', '', kd, tX, tY); G.mesh(mesh, 'walls', fr, wallCol, '', kd, tX, tY); G.mesh(mesh, 'ds', 1.5, D_COL, '', kd, tX, tY); }
+    else {
+      G.mesh(mesh, 'walls', fr + 2.25, '#ffffff', '', kd, tX, tY); G.mesh(mesh, 'walls', fr, wallCol, lowDetail ? '' : `hsla(${hue},90%,65%,.28)`, kd, tX, tY);
+      G.mesh(mesh, 'wallsCol', Math.max(0.5, hp), '', lowDetail ? '' : 'rgba(255,255,255,.16)', kd, tX, tY); G.mesh(mesh, 'ds', 2, D_COL, '', kd, tX, tY);
+    }
+  } else drawTiles(LAYERS.walls, tileKey, layout ? 0 : hq, kd, tX, tY, (g, a, b, c, d) => {
     const grid = ed && (paintEdGrid(g, z, a, b, c, d), true);
     return paintWalls(g, tileObjs(world, a, b, c, d, false, inGame), hq, layout, ed, z, a, b, c, d) || grid;
   }, spawnFrame);
@@ -3827,10 +4167,14 @@ function draw(t, dt, budget = 2) { // budget: ms it may spend painting tiles ahe
     for (let y = Math.floor(camY / 30) * 30; y < Math.min(VH, camY + viewH); y += 30) { ctx.fillStyle = (y / 30) % 2 ? '#fff' : `hsl(${hue},80%,20%)`; ctx.fillRect(world.end - 8, y, 16, 30); }
   }
   // spikes: wall-coloured with the same bright edge as the walls
-  drawTiles(LAYERS.spikes, tileKey, layout ? 0 : hq, kd, tX, tY, (g, a, b, c, d) => paintSpikes(g, tileObjs(world, a, b, c, d, true, inGame), hq, layout), spawnFrame);
+  if (G) {
+    if (layout) { G.mesh(mesh, 'spikes', hp, wallCol, '', kd, tX, tY); G.mesh(mesh, 'rings', 1.5, '#c9cfe8', '', kd, tX, tY); }
+    else { G.mesh(mesh, 'spikes', 2, '#ffffff', '', kd, tX, tY); G.mesh(mesh, 'spikes', hp, wallCol, '', kd, tX, tY); G.mesh(mesh, 'spikesCol', hp, '', '', kd, tX, tY); }
+  } else drawTiles(LAYERS.spikes, tileKey, layout ? 0 : hq, kd, tX, tY, (g, a, b, c, d) => paintSpikes(g, tileObjs(world, a, b, c, d, true, inGame), hq, layout), spawnFrame);
   if (inGame && world.fadeG.size) paintSpikes(ctx, spikes.filter(isFade), hue, layout);
   const drawSaw = s => {
-    sawPath(ctx, s.x * B, s.y * B, SAW_R * B * (s.sc || 1), t); ctx.fillStyle = s.col || '#ffd23f'; ctx.fill(); ctx.strokeStyle = s.col ? 'rgba(255,255,255,.7)' : '#ff9f43'; ctx.lineWidth = 3; ctx.stroke();
+    if (G) { const r = SAW_R * B * (s.sc || 1); G.sprite('saw|' + r + s.col, r + 3, g => sawArt(g, 0, 0, r, 0, s.col), s.x * B, s.y * B, t * 6); }
+    else sawArt(ctx, s.x * B, s.y * B, SAW_R * B * (s.sc || 1), t, s.col);
     ctx.fillStyle = wallCol; ctx.beginPath(); ctx.arc(s.x * B, s.y * B, SAW_R * B * 0.25 * (s.sc || 1), 0, 7); ctx.fill();
   };
   for (const s of saws) drawSaw(s);
@@ -3851,7 +4195,7 @@ function draw(t, dt, budget = 2) { // budget: ms it may spend painting tiles ahe
     if (o.x * B < camX - 60 || o.x * B > camX + viewW + 60 || (inGame && p.coins?.includes(i))) return;
     drawCoin(ctx, o, B, t, (savedCoins[cur.id] || []).includes(i) && !ed);
   });
-  for (const o of world.texts) { const [cx, , hw] = textBox(o); if ((cx + hw) * B > camX - 60 && (cx - hw) * B < camX + viewW + 60) drawText(ctx, o, B, o.g && world.fadeG.has(o.g) && inGame ? groupAlpha(world, p, o.g) : 1); }
+  for (const o of world.texts) { const [cx, , hw] = ed ? textBox(o) : boxOfText(o); if ((cx + hw) * B > camX - 60 && (cx - hw) * B < camX + viewW + 60) drawText(ctx, o, B, o.g && world.fadeG.has(o.g) && inGame ? groupAlpha(world, p, o.g) : 1); }
   if (ed || (inGame && practice)) for (const o of world.cps) if (o.x * B > camX - 60 && o.x * B < camX + viewW + 60) drawCheckpoint(ctx, o, B, ed ? 1 : 0.4);
   if (ed) { // editor only: triggers as labelled tiles, and each grouped object's group number
     for (const o of world.trig) if (o.x * B > camX - 60 && o.x * B < camX + viewW + 60) drawTrigger(ctx, o, B);
@@ -3956,8 +4300,9 @@ function draw(t, dt, budget = 2) { // budget: ms it may spend painting tiles ahe
       if (p.wait) { // waiting spawn: pulsing ring and a prompt
         ctx.strokeStyle = '#ffcc1a'; ctx.lineWidth = 3; ctx.globalAlpha = 0.5 + 0.5 * Math.sin(t * 6);
         ctx.beginPath(); ctx.arc(p.x, p.y, 26, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
-        ctx.fillStyle = '#fff'; ctx.font = '700 16px "App UI", sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('Press to go', p.x, p.y < 120 ? p.y + 52 : p.y - 38);
+        const ty = p.y < 120 ? p.y + 52 : p.y - 38;
+        if (G) G.label('Press to go', p.x, ty, 16);
+        else { ctx.fillStyle = '#fff'; ctx.font = '700 16px "App UI", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Press to go', p.x, ty); }
       }
     }
     for (const o of portalsSeen) if (o.k !== 'S') drawPortal(ctx, o, B, false, 'front'); // the ring's near half: you fly through it
@@ -4000,6 +4345,8 @@ function draw(t, dt, budget = 2) { // budget: ms it may spend painting tiles ahe
   if (flash > 0.01) { ctx.fillStyle = `rgba(255,255,255,${flash})`; ctx.fillRect(0, 0, W, H); flash *= Math.pow(0.9, dt * 60); }
   if (hitFlash > 0.01) { ctx.fillStyle = `rgba(255,40,70,${hitFlash})`; ctx.fillRect(0, 0, W, H); hitFlash *= Math.pow(0.85, dt * 60); } // fade per second, not per frame
 
+  if (G) G.end();
+
   if (inGame) {
     const exact = Math.min(100, Math.max(0, p.x / world.end * 100));
     const pct = hacks.acc ? exact.toFixed(2) : String(Math.floor(exact)); // accurate percentage shows two decimals
@@ -4008,7 +4355,7 @@ function draw(t, dt, budget = 2) { // budget: ms it may spend painting tiles ahe
       hudPct = pct; hudAtt = attempt + coinTxt;
       $('pct').textContent = pct + '%'; $('pbar').style.width = exact + '%'; $('att').textContent = 'Attempt ' + attempt + coinTxt;
     }
-    $('att').hidden = hacks.noAtt;
+    if ($('att').hidden !== hacks.noAtt) $('att').hidden = hacks.noAtt;
   }
 }
 
@@ -5884,6 +6231,7 @@ function vsDraw(g) { // the opponent: see-through, with its trail and name
     g.beginPath(); for (const q of vs.in) if (q[5] === s[5] && q[0] <= t && q[0] > t - 1500 && !(q[3] & 7)) g.lineTo(q[1], q[2]);
     g.lineTo(x, y); g.strokeStyle = COLORS[ic.c1]; g.lineWidth = 5; g.lineJoin = 'round'; g.stroke(); drawIcon(g, x, y, ang, WAVE_S * (k ? 0.6 : 1), ic);
   } else if (m === 2) drawShip(g, x, y, ang, c, ic, flip); else if (m === 4) drawUfo(g, x, y, c, ic, flip); else if (m === 3) drawBall(g, x, y, ang, c, ic); else drawCube(g, x, y, ang, c, ic);
+  if (g.gl) { g.globalAlpha = 0.85; g.label(vs.opp.name, x, y - 40, 15, '#fff', 4); g.restore(); return; }
   g.globalAlpha = 0.85; g.font = '700 15px "App UI", sans-serif'; g.textAlign = 'center'; g.lineWidth = 4; g.lineJoin = 'round'; g.strokeStyle = '#0c0e1c'; g.fillStyle = '#fff';
   g.strokeText(vs.opp.name, x, y - 40); g.fillText(vs.opp.name, x, y - 40); g.restore();
 }

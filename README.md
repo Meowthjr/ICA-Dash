@@ -53,6 +53,8 @@ The online part runs on [Supabase](https://supabase.com). `supabase/schema.sql` 
 
 Everything is in `index.html`: no build step. It loads one font for the logo and level text from Google Fonts and, for the online part, `supabase-js` (pinned, with an integrity hash).
 
+Levels are drawn by the graphics card (WebGL 2): walls and spikes are uploaded once when a level loads, and each frame is about ten draw calls. The editor, and browsers without WebGL 2, use the 2D canvas.
+
 `assets/portals.png` is a fan-made portal texture sheet shared on Reddit as free to use, upscaled 4x with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (its illustration model) and with its grey background cut out. The game falls back to drawn portals if it can't load it.
 
 `assets/ui.ttf` is [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk), under the SIL Open Font License (`assets/ui-font-licence.txt`).
