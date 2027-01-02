@@ -1119,12 +1119,12 @@ const LEVELS = [
   { id: 'l7', name: 'Ember Gate', diff: 'Harder', hue: 12, code: compose(7, [{ s: 1, g: 3.5, n: 10, zig: 0.3 }, { s: 2, n: 10, dual: true, saw: 0.15 }, { s: 2, g: 3.5, n: 12, saw: 0.15 }]) },
   { id: 'l8', name: 'Static Bloom', diff: 'Harder', hue: 300, code: compose(8, [{ s: 2, g: 3.5, n: 16, saw: 0.15 }, { s: 2, g: 3.5, n: 10, flip: true, saw: 0.1 }]) },
   { id: 'n4', name: 'Mirror Lake', diff: 'Harder', hue: 175, code: compose(14, [{ s: 2, g: 3.5, n: 10, zig: 0.2 }, { s: 2, n: 12, dual: true, saw: 0.15 }, { s: 2, g: 3.5, n: 10, saw: 0.1 }]) },
-  { id: 'l9', name: 'Iron Hymn', diff: 'Insane', hue: 220, code: compose(9, [{ s: 2, g: 3.5, n: 10, mini: true }, { s: 2, g: 3, n: 10, saw: 0.15 }, { s: 2, n: 8, dual: true, saw: 0.2 }, { s: 3, g: 3.5, n: 10, saw: 0.1 }]) },
+  { id: 'n5', name: 'Zero Hour', diff: 'Extreme', hue: 350, track: 15, code: compose(15, [{ s: 2, g: 3, n: 12, saw: 0.15 }, { s: 3, g: 3, n: 12, saw: 0.1 }, { s: 3, g: 3, n: 12, flip: true, saw: 0.1 }]) },
   // Glass Teeth: hand-built in the object editor (ICA2 code), replacing the generated version. Its gaps are the tightest of
   // all, so it sits with the Insane levels.
   { id: 'l5', name: 'Glass Teeth', diff: 'Insane', hue: 160, code: 'ICA2;r,-12,-1,27,4;r,-12,7,27,4;t,12,3,3,0.5,2;t,12,6.5,3,0.5,1;r,15,-1,2,4.5;t,15,3.5,2,2,2;t,15,6.5,2,2,0;r,15,8.5,6,2.5;r,17,-1,2,6.5;r,19,-1,19,4.5;t,19,3.5,2,2,3;t,19,6.5,2,2,1;r,21,6.5,23,4.5;r,38,-1,4,3.5;t,38,2.5,1,1,3;t,38,5.5,1,1,1;t,39,2.5,1,1,2;t,39,5.5,1,1,0;t,40,2.5,1,1,3;t,40,5.5,1,1,1;t,41,2.5,1,1,2;t,41,5.5,1,1,0;r,42,-1,8,4.5;t,44,3.5,1,1,2;t,44,6.5,1,1,0;r,44,7.5,4,3.5;t,45,3.5,1,1,3;t,45,6.5,1,1,1;t,46,3.5,1,1,2;t,46,6.5,1,1,0;t,47,3.5,1,1,3;t,47,6.5,1,1,1;r,48,6.5,4,4.5;r,50,-1,6,2.5;t,50,1.5,2,2,3;t,50,4.5,2,2,1;r,52,4.5,2,6.5;t,54,1.5,2,2,2;t,54,4.5,2,2,0;r,54,6.5,27,4.5;r,56,-1,12,4.5;r,68,-1,4,3.5;t,68,2.5,1,1,3;t,68,5.5,1,1,1;t,69,2.5,1,1,2;t,69,5.5,1,1,0;t,70,2.5,1,1,3;t,70,5.5,1,1,1;t,71,2.5,1,1,2;t,71,5.5,1,1,0;r,72,-1,7,4.5;r,79,-1,3,2.5;t,79,1.5,2,2,3;t,79,4.5,2,2,1;r,81,4.5,2,6.5;r,82,-1,5,1.5;t,82,0.5,1,1,3;t,82,3.5,1,1,1;r,83,3.5,1,7.5;t,84,0.5,3,3,2;t,84,3.5,3,3,0;r,84,6.5,23,4.5;r,87,-1,2,4.5;r,89,-1,6,3.5;t,89,2.5,1,1,3;t,89,5.5,1,1,1;t,90,2.5,1,1,2;t,90,5.5,1,1,0;t,91,2.5,1,1,3;t,91,5.5,1,1,1;t,92,2.5,1,1,2;t,92,5.5,1,1,0;t,93,2.5,1,1,3;t,93,5.5,1,1,1;t,94,2.5,1,1,2;t,94,5.5,1,1,0;r,95,-1,15,4.5;t,107,3.5,3,3,2;t,107,6.5,3,3,0;r,107,9.5,8,1.5;r,110,-1,2,6.5;t,110,5.5,1,1,3;t,110,8.5,1,1,1;t,111,5.5,1,1,2;t,111,8.5,1,1,0;r,112,-1,12,4.5;t,112,3.5,3,3,3;t,112,6.5,3,3,1;r,115,6.5,7,4.5;t,122,3.5,2,2,2;t,122,6.5,2,2,0;r,122,8.5,6,2.5;r,124,-1,2,6.5;r,126,-1,11,4.5;t,126,3.5,2,2,3;t,126,6.5,2,2,1;r,128,6.5,7,4.5;t,135,3.5,2,2,2;t,135,6.5,2,2,0;r,135,8.5,7,2.5;r,137,-1,1,6.5;r,138,-1,7,2.5;t,138,1.5,4,4,3;t,138,4.5,4,4,1;r,142,4.5,1,6.5;t,143,1.5,2,2,2;t,143,4.5,2,2,0;r,143,6.5,4,4.5;r,145,-1,8,4.5;t,147,3.5,1,1,2;t,147,6.5,1,1,0;r,147,7.5,4,3.5;t,148,3.5,1,1,3;t,148,6.5,1,1,1;t,149,3.5,1,1,2;t,149,6.5,1,1,0;t,150,3.5,1,1,3;t,150,6.5,1,1,1;r,151,6.5,4,4.5;r,153,-1,8,2.5;t,153,1.5,2,2,3;t,153,4.5,2,2,1;t,155,1.5,1,1,2;t,155,4.5,1,1,0;r,155,5.5,4,5.5;t,156,1.5,1,1,3;t,156,4.5,1,1,1;t,157,1.5,1,1,2;t,157,4.5,1,1,0;t,158,1.5,1,1,3;t,158,4.5,1,1,1;t,159,1.5,2,2,2;t,159,4.5,2,2,0;r,159,6.5,12,4.5;r,161,-1,7,4.5;r,168,-1,3,1.5;t,168,0.5,1.5,3,3;t,168,3.5,1.5,3,1;t,169.5,0.5,1.5,3,2;t,169.5,3.5,1.5,3,0;r,171,-1,5,4.5;t,171,3.5,1.5,3,2;t,171,6.5,1.5,3,0;r,171,9.5,3,1.5;t,172.5,3.5,1.5,3,3;t,172.5,6.5,1.5,3,1;r,174,6.5,19,4.5;r,176,-1,4,2.5;t,176,1.5,1,2,3;t,176,4.5,1,2,1;t,177,1.5,1,2,2;t,177,4.5,1,2,0;t,178,1.5,1,2,3;t,178,4.5,1,2,1;t,179,1.5,1,2,2;t,179,4.5,1,2,0;r,180,-1,12,4.5;r,192,-1,4,2.5;t,192,1.5,1,2,3;t,192,4.5,1,2,1;r,193,4.5,2,6.5;t,195,1.5,1,2,2;t,195,4.5,1,2,0;r,195,6.5,19,4.5;r,196,-1,2,4.5;r,198,-1,4,2.5;t,198,1.5,1,2,3;t,198,4.5,1,2,1;t,199,1.5,1,2,2;t,199,4.5,1,2,0;t,200,1.5,1,2,3;t,200,4.5,1,2,1;t,201,1.5,1,2,2;t,201,4.5,1,2,0;r,202,-1,13.5,4.5;t,214,3.5,1.5,3,2;t,214,6.5,1.5,3,0;r,214,9.5,5,1.5;r,215.5,-1,2,7.5;r,217.5,-1,5,4.5;t,217.5,3.5,1.5,3,3;t,217.5,6.5,1.5,3,1;r,219,6.5,2,4.5;t,221,3.5,1.5,3,2;t,221,6.5,1.5,3,0;r,221,9.5,5,1.5;r,222.5,-1,2,7.5;r,224.5,-1,10.5,4.5;t,224.5,3.5,1.5,3,3;t,224.5,6.5,1.5,3,1;r,226,6.5,9,4.5;s,25,4.25;s,30,4.25;s,35,5.75;s,60,4.25;s,65,4.25;s,76,5.75;s,99,5.75;s,104,5.75;s,119,4.25;s,132,4.25;p,13.067,3,4,S,1;p,164.067,3.5,3,S,1;p,167.067,3.5,3,m,1;p,230.867,3.5,3,m,0' },
   { id: 'l10', name: 'Last Light', diff: 'Extreme', hue: 45, code: compose(10, [{ s: 2, g: 2.8, n: 8, zig: 0.4 }, { s: 2, g: 3, n: 8, mini: true }, { s: 2, g: 3, n: 8, flip: true }, { s: 2, n: 8, dual: true, saw: 0.2 }, { s: 3, g: 3, n: 12, saw: 0.15 }]) },
-  { id: 'n5', name: 'Zero Hour', diff: 'Extreme', hue: 350, code: compose(15, [{ s: 2, g: 3, n: 12, saw: 0.15 }, { s: 3, g: 3, n: 12, saw: 0.1 }, { s: 3, g: 3, n: 12, flip: true, saw: 0.1 }]) },
+  { id: 'l9', name: 'Iron Hymn', diff: 'Insane', hue: 220, track: 12, code: compose(9, [{ s: 2, g: 3.5, n: 10, mini: true }, { s: 2, g: 3, n: 10, saw: 0.15 }, { s: 2, n: 8, dual: true, saw: 0.2 }, { s: 3, g: 3.5, n: 10, saw: 0.1 }]) },
 ];
 // A level is a string of tokens; climbs and dives move 1 block up/down per block forward, the same 45° as the wave.
 // Mode tokens: m mini, v upside down, w dual (1 = on, 0 = off). In mini, climbs and dives are twice as steep (2 blocks up per
@@ -1277,7 +1277,7 @@ function decodeLevel(code) {
       for (let i = objs.length - 1; i >= 0; i--) if (objs[i].t === 'M') objs.splice(i, 1);
       objs.push({ t, k, n: k === 2 ? 1 : nn, off: Math.max(0, Math.min(600, c || 0)), ...(k === 2 ? { url } : {}) });
     }
-    else if (t === 'P' && okPos(a, b)) objs.push({ t, x: a, y: b, sp: Math.min(4, Math.max(0, Math.round(c) || 0)), m: Math.min(3, Math.max(0, Math.round(d) || 0)), f: (Math.round(num(f[5])) || 0) & 15 });
+    else if (t === 'P' && okPos(a, b)) objs.push({ t, x: a, y: b, sp: Math.min(4, Math.max(0, Math.round(c) || 0)), m: Math.min(4, Math.max(0, Math.round(d) || 0)), f: (Math.round(num(f[5])) || 0) & 15 });
     else if (t === 'a' && okPos(a, b)) { let txt = ''; try { txt = cleanText(decodeURIComponent(f[4] || '')); } catch (e) {} if (txt) objs.push({ t, x: a, y: b, s: Math.min(4, Math.max(0.25, c || 1)), txt }); }
     else if (t === 'j' && okPos(a, b) && PAD[f[4]]) objs.push({ t, x: a, y: b, o: ((Math.round(c) || 0) % 4 + 4) % 4, c: f[4] });
     else if (t === 'p' && okPos(a, b) && c > 0 && c <= 40 && ['S', 'm', 'v', 'w', 'g', 'T'].includes(f[4])) {
@@ -1684,7 +1684,7 @@ const store = {
 };
 // Online state, filled in once the platform answers (see "online" further down). Declared here because store.set reports
 // changes to the synced keys as soon as anything is saved.
-const SYNCED = new Set(['zd-best', 'zd-ach', 'zd-stats', 'zd-icon', 'zd-levels', 'zd-coins', 'zd-deaths']);
+const SYNCED = new Set(['zd-best', 'zd-ach', 'zd-stats', 'zd-icon', 'zd-levels', 'zd-gone', 'zd-coins', 'zd-deaths']);
 const NET = { ready: false, write: false, reason: '', db: null, uid: null, owner: false, defaultName: 'Player', sync: true, key: null, salt: null,
   locked: false, cloudEnc: null, players: {}, uploads: {}, likes: {}, loaded: {}, slow: false, profileChecked: false, supa: false, sb: null };
 // Graphics settings. Low detail: 0.75x resolution, no glow, flat background, no grid inside walls. Low latency: the canvas
@@ -1774,6 +1774,7 @@ const COLORS = ['#ffd23f', '#ff9f43', '#ff4f79', '#ff6bd6', '#d36bff', '#6b7bff'
 const SPD_LABELS = ['0.5x', '1x', '2x', '3x', '4x'];
 const DEFAULT_KEYS = { climb: ['Space', 'ArrowUp', 'KeyW'], exit: 'Escape', restart: 'KeyR' };
 let bests = store.get('zd-best', {}), customs = store.get('zd-levels', []);
+let goneLevels = store.get('zd-gone', {}); // own levels you deleted: id -> when, so the cloud save doesn't bring them back
 let savedCoins = store.get('zd-coins', {}); // level id -> coin numbers collected on runs you finished without hacks
 // A new player starts white (colour 9) and, on the online version, with a random community wave icon (pickStarterIcon)
 const freshIcon = !localStorage.getItem('zd-icon');
@@ -3047,7 +3048,7 @@ function timeAt(wd, xu) {
 const BPM_FOR = { Easy: 120, Normal: 128, Hard: 136, Harder: 144, Insane: 150, Extreme: 160 };
 function levelMusic() { // what the current level plays (a playtest or the editor: the level being edited)
   const lv = (mode === 'edit' || cur?.id === 'test') && editing ? editing : cur;
-  const song = world.song || { t: 'M', k: 0, n: LEVELS.includes(lv) ? LEVELS.indexOf(lv) + 1 : 1, off: 0 };
+  const song = world.song || { t: 'M', k: 0, n: lv.track ?? (LEVELS.includes(lv) ? LEVELS.indexOf(lv) + 1 : 1), off: 0 };
   return { song, bpm: LEVELS.includes(lv) ? BPM_FOR[lv.diff] || 128 : 132 };
 }
 // The other way from timeAt: how far into the level (game units) you are t seconds in, following its speed portals.
@@ -4905,7 +4906,7 @@ function saveMain() {
   l.code = overrides[l.id] ?? l.orig; store.set('zd-overrides', overrides);
 }
 function saveEditing() {
-  const copy = { id: editing.id, name: $('lvName').value.trim() || 'Untitled level', code: encodeLevel(edObjs) }, i = customs.findIndex(l => l.id === copy.id);
+  const copy = { id: editing.id, name: $('lvName').value.trim() || 'Untitled level', code: encodeLevel(edObjs), at: Date.now() }, i = customs.findIndex(l => l.id === copy.id);
   if (i < 0) customs.push(copy); else customs[i] = copy;
   if (!store.set('zd-levels', customs)) toast('Your browser wouldn\'t save the level. Copy its share code to keep it.');
   grant('architect');
@@ -5117,7 +5118,7 @@ document.addEventListener('click', e => {
   }
   else if (d.edit) openEditor({ ...customs.find(l => l.id === d.edit) });
   else if (d.del) {
-    if (d.armed) { customs = customs.filter(l => l.id !== d.del); store.set('zd-levels', customs); renderCustoms(); }
+    if (d.armed) { customs = customs.filter(l => l.id !== d.del); goneLevels[d.del] = Date.now(); store.set('zd-levels', customs); store.set('zd-gone', goneLevels); renderCustoms(); }
     else { d.armed = '1'; b.textContent = 'Confirm delete'; }
   }
   else if (d.tool) { edTool = d.tool; clearArmed = false; renderPane(); }
@@ -5144,7 +5145,7 @@ document.addEventListener('click', e => {
   }
   else if (d.ocopy) {
     const it = findOnline(d.ocopy);
-    if (it) { customs.push({ id: 'c' + Date.now(), name: it.name, code: it.code }); store.set('zd-levels', customs); toast(`"${it.name}" copied to Your levels`); }
+    if (it) { customs.push({ id: 'c' + Date.now(), name: it.name, code: it.code, at: Date.now() }); store.set('zd-levels', customs); toast(`"${it.name}" copied to Your levels`); }
   }
   else if (d.odel) { // two clicks, like deleting your own level
     if (d.armed) removeOnline(d.odel); else { d.armed = '1'; b.textContent = 'Confirm'; }
@@ -5426,7 +5427,7 @@ function pushProfile(name) { // public profile: player name + icon colours, debo
   }, name !== undefined ? 0 : 1500);
 }
 function savePayload() {
-  const p = { v: 1, bests, ach, stats, customs, icon: { ...icon }, coins: savedCoins };
+  const p = { v: 1, bests, ach, stats, customs, gone: goneLevels, icon: { ...icon }, coins: savedCoins };
   for (const k of ['shipCustom', 'cubeCustom', 'custom']) if (JSON.stringify(p).length > 180000) delete p.icon[k]; // uploaded pictures are the first things dropped from a too-big save
   p.deaths = deathsFor(Math.min(50000, 170000 - JSON.stringify(p).length)); // only in the room that's left
   return p;
@@ -5458,10 +5459,15 @@ function mergeSave(s) {
   for (const [k, v] of Object.entries(s.coins || {})) if (typeof k === 'string' && k.length <= 120 && Array.isArray(v)) // coins: combined per level
     savedCoins[k] = [...new Set([...(savedCoins[k] || []), ...v.filter(n => Number.isInteger(n) && n >= 0 && n < 1000)])].sort((a, b) => a - b);
   store.set('zd-coins', savedCoins); mergeDeaths(s.deaths);
+  // Own levels: the version changed last wins (`at`, also set by the app), and a level deleted after its last change stays deleted.
+  const levelAt = l => Number.isFinite(l?.at) ? l.at : 0;
+  for (const [id, t] of Object.entries(s.gone && typeof s.gone === 'object' ? s.gone : {})) if (Number.isFinite(t) && id.length <= 40 && t > (goneLevels[id] || 0)) goneLevels[id] = t;
   for (const l of Array.isArray(s.customs) ? s.customs : []) {
-    if (l && typeof l.id === 'string' && typeof l.code === 'string' && !customs.some(c => c.id === l.id))
-      customs.push({ id: l.id.slice(0, 40), name: String(l.name || 'Untitled level').slice(0, 40), code: l.code });
+    if (!l || typeof l.id !== 'string' || typeof l.code !== 'string') continue;
+    const id = l.id.slice(0, 40), i = customs.findIndex(c => c.id === id), v = { id, name: String(l.name || 'Untitled level').slice(0, 40), code: l.code, ...(levelAt(l) ? { at: l.at } : {}) };
+    if (i < 0) customs.push(v); else if (levelAt(l) > levelAt(customs[i])) customs[i] = v;
   }
+  customs = customs.filter(l => !(goneLevels[l.id] >= levelAt(l))); store.set('zd-gone', goneLevels);
   // The icon: the one changed most recently wins (icons carry the time they were last changed, `at`). A save from before
   // icons had times counts as older than any change made here, but still beats a device that only has the starting icon.
   const i = s.icon, iconAt = v => Number.isFinite(v?.at) ? v.at : 0;
